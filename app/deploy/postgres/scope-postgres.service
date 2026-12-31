@@ -1,0 +1,20 @@
+[Unit]
+Description=SCOPE local PostgreSQL + pgvector container
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/docker-bin:/usr/local/bin:/usr/bin:/bin
+Environment=DOCKER_HOST=unix://%t/docker.sock
+RemainAfterExit=yes
+WorkingDirectory=/scope/scope/app
+ExecStart=/scope/scope/app/scripts/postgres/local-postgres.sh up
+ExecStartPost=/scope/scope/app/scripts/postgres/local-postgres.sh wait
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=660
+
+[Install]
+WantedBy=default.target

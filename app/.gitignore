@@ -1,0 +1,123 @@
+# Dependências e build
+node_modules/
+__pycache__/
+*.pyc
+.venv-tmp/
+bun.lock
+
+# Generic scratch/temp scaffolding under app/ — never durable, never staged.
+temp/
+tmp/
+*.tmp
+*.temp
+
+# Ambiente
+.env
+**/.env*.local
+**/*.tsbuildinfo
+
+# Personal data (user fills these) — versioned only in the private repository
+article-digest.md
+/cv.md
+/config/profile.yml
+/modes/_profile.md
+/portals.yml
+/voice-dna.md
+local/
+
+# data/ — most of this IS versioned in SCOPE (pipeline.md, applications.md,
+# tsvs, gmail-intake checkpoint/learned-senders — plan v2 decision 2).
+# gmail-intake logs live in app/logs/ and are gitignored at the repo root
+# (see /.gitignore) — no historical value in git.
+# Received offers/contracts, promise notes, prep reports stay PII-protected
+# exactly like upstream — only scaffold ships.
+data/offers/*
+!data/offers/.gitkeep
+data/parser-output/**
+!data/parser-output/**/
+!data/parser-output/.gitkeep
+!data/parser-output/**/.gitkeep
+data/model-blacklist.json
+data/intake-state.json
+
+# Report-number reservation sentinels (ephemeral)
+reports/*-RESERVED.md
+
+output/*
+!output/.gitkeep
+batch/logs/*
+!batch/logs/.gitkeep
+batch/batch-state.tsv
+batch/batch-state-recovery.d/
+batch/batch-input.tsv
+batch/tracker-additions/**/*.tsv
+!batch/tracker-additions/.gitkeep
+jds/*
+!jds/.gitkeep
+
+# Personal documents — never commit scans or copies of these (PII).
+*passport*
+*diploma*
+*简历*
+*学位*
+*成绩单*
+
+# Interview prep — session transcripts hold real interviewer names/companies;
+# ship only the system-owned scaffold (README + .gitkeep). #1242
+interview-prep/*
+!interview-prep/
+!interview-prep/.gitkeep
+!interview-prep/sessions/
+interview-prep/sessions/*
+!interview-prep/sessions/.gitkeep
+
+# Writing samples (user's personal files — never committed)
+writing-samples/*
+
+# Profile intake sources (master CV / LinkedIn export / diplomas / references
+# — user PII, never commit). Ship only the system-owned scaffold. #1723
+documents/*
+!documents/.gitkeep
+
+# User config not covered by the SCOPE v2 versioning decision
+config/cv-facts.json
+config/benchmarks.yml
+.update-lock
+
+# Generated
+# earlier "VERSIONED" rule in DATA_CONTRACT.md / ADR-0007 in Atlas): the
+# operational DB is never committed. It holds real irreplaceable data
+# (scan_history, role_profiles), so back it up outside git.
+.resolved-prompt-*
+*.bak*
+
+# OS
+.DS_Store
+*.mov
+*.mp4
+
+# IDE-specific local config
+.idea/
+.vscode/
+
+# CLI-specific local config
+.claude/settings.local.json
+.claude/memory/
+
+career-dashboard
+career-dashboard.exe
+
+# Cache/sessão de browser (descartável)
+.playwright-mcp/
+test-results/
+playwright-report/
+
+# Planning (local scratchpad)
+plan/
+
+# Web — local persistent state (runs / compatibility memory)
+data/web/
+
+# script-runner test sandbox (mkdtempSync under ROOT) — left behind
+# by an interrupted run (flake, Ctrl-C); ~650MB and ~1000 stageable files
+.tmp-script-test-*/

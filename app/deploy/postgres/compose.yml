@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: ${SCOPE_POSTGRES_IMAGE:-pgvector/pgvector:0.8.7-pg19}
+    container_name: ${SCOPE_POSTGRES_CONTAINER:-scope-postgres}
+    restart: unless-stopped
+    shm_size: ${SCOPE_POSTGRES_SHM_SIZE:-512m}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scope}
+      POSTGRES_USER: ${POSTGRES_USER:-scope}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "127.0.0.1:${SCOPE_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - scope_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  scope_postgres_data:
+    name: ${SCOPE_POSTGRES_VOLUME:-scope_postgres_data}

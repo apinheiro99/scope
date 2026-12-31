@@ -1,0 +1,47 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "lib/**/*.ts",
+    "../web/src/lib/origin-guard.ts",
+    "src/postings/archive.ts",
+    "src/cli/doctor.ts",
+    "src/cli/reconcile-pipeline.ts",
+    "src/cli/scan/full.ts",
+    "src/cli/scan/interamt.ts"
+  ],
+  "exclude": [
+    "src/applications/answers.ts",
+    "src/applications/assessment-log.ts",
+    "src/analytics/company-history.ts",
+    "src/analytics/funnel-velocity.ts",
+    "src/followup/seed.ts",
+    "src/cv/pdf.ts",
+    "src/cli/eval/batch-gemini.ts",
+    "src/cli/eval/golden.ts",
+    "src/cli/eval/gemini.ts",
+    "src/cli/eval/ollama.ts",
+    "src/cli/eval/openai.ts",
+    "src/cli/eval/openai-tailor.ts",
+    "src/cli/eval/openrouter.ts",
+    "src/search/find.ts",
+    "src/cli/tracker/set-status.ts",
+    "src/tracker/service.ts",
+    "src/followup/rejection-latency.ts",
+    "src/companies/funded.ts",
+    "src/cli/analyze-patterns.ts",
+    "src/cli/outcome.ts"
+  ]
+}

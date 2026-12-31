@@ -1,0 +1,73 @@
+# The SCOPE stack, the same on staging and on production: `scope` (every process, see supervisord.conf) and `scope-postgres`.
+# Production adds `scope-tunnel` (compose.tunnel.yaml). Everything persistent is in one directory of the host.
+# SCOPE_STACK, SCOPE_ROOT and the ports change only for a rehearsal beside another stack.
+name: scope
+
+services:
+  postgres:
+    container_name: ${SCOPE_STACK:-scope}-postgres
+    image: pgvector/pgvector:0.8.7-pg19
+    restart: unless-stopped
+    shm_size: 512m
+    environment:
+      POSTGRES_DB: scope
+      POSTGRES_USER: scope
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ${SCOPE_ROOT:-/projects/scope-private}/postgres:/var/lib/postgresql/data
+      # Tables and seeds of a new, empty database; ignored when the database already exists.
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scope -d scope"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  scope:
+    container_name: ${SCOPE_STACK:-scope}
+    image: ${SCOPE_IMAGE:?}
+    restart: unless-stopped
+    init: true
+    # Chromium needs more shared memory than the 64 MB default.
+    shm_size: 1gb
+    # Docker's default profile plus the user namespaces of the Chrome sandbox (panel browser).
+    security_opt:
+      - seccomp=./chrome-seccomp.json
+    # Onboarding finishes the step in hand before it leaves (supervisord.conf waits 110 s).
+    stop_grace_period: 120s
+    env_file: ${SCOPE_ROOT:-/projects/scope-private}/.env
+    environment:
+      SCOPE_VERSION: ${SCOPE_VERSION:-}
+      # The zone of the host, set by tools/ci/scope-deploy: the intake window and "today" are read on it.
+      TZ: ${TZ:-}
+      SCOPE_PRIVATE_DIR: /private
+      SCOPE_BACKUP_DIR: /app/backups
+      OBSERVABILITY_API_ALLOWED_HOSTS: ${SCOPE_WEB_HOSTS:-}
+      SCOPE_WEB_ALLOWED_HOSTS: ${SCOPE_WEB_HOSTS:-}
+    ports:
+      - "${SCOPE_WEB_PORT:-8830}:3000"
+      - "${SCOPE_MCP_HOST_PORT:-8831}:8831"
+    volumes:
+      # The owner's files: config/profile.yml, portals.yml, cv.md, modes/.
+      - ${SCOPE_ROOT:-/projects/scope-private}/personal:/private
+      - ${SCOPE_ROOT:-/projects/scope-private}/data:/private/data
+      - ${SCOPE_ROOT:-/projects/scope-private}/reports:/private/reports
+      - ${SCOPE_ROOT:-/projects/scope-private}/data:/app/data
+      - ${SCOPE_ROOT:-/projects/scope-private}/reports:/app/reports
+      - ${SCOPE_ROOT:-/projects/scope-private}/output:/app/output
+      - ${SCOPE_ROOT:-/projects/scope-private}/logs:/app/logs
+      - ${SCOPE_ROOT:-/projects/scope-private}/secrets:/app/.secrets
+      - ${SCOPE_ROOT:-/projects/scope-private}/backups/scheduled:/app/backups
+      # The sign-ins of Claude Code and Codex, so a new image keeps them.
+      - ${SCOPE_ROOT:-/projects/scope-private}/agents/claude:/root/.claude
+      - ${SCOPE_ROOT:-/projects/scope-private}/agents/codex:/root/.codex
+      # The panel browser's sign-ins: outside the directory that is backed up.
+      - ${SCOPE_ROOT:-/projects/scope-private}-browser:/browser-profile
+    # The name the tunnel configuration of the host already uses for the MCP server.
+    networks:
+      default:
+        aliases: [mcp]
+    depends_on:
+      postgres:
+        condition: service_healthy

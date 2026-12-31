@@ -1,0 +1,382 @@
+{
+  "corpus": [
+    {
+      "id": "g01-normal-two-links",
+      "pins": "baseline; #179 (subject company/title applied to every link of a digest)"
+    },
+    {
+      "id": "g02-opaque-tracking-links",
+      "pins": "#178 (opaque click-tracking links are not recognized as job links -> zero candidates)"
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "pins": "#180 (links after the 5th are dropped and the message is still marked processed); #179"
+    },
+    {
+      "id": "g04-captcha-redirect-first",
+      "pins": "#182 (per-email unique redirect payload: same job is never deduplicated)"
+    },
+    {
+      "id": "g05-captcha-redirect-second",
+      "pins": "#182 (second digest, same job, different payload)"
+    },
+    {
+      "id": "g06-lifecycle-correspondence",
+      "pins": "denylist: application lifecycle mail is rejected before link extraction"
+    },
+    {
+      "id": "g07-duplicate-with-tracking-param",
+      "pins": "dedup: tracking params are stripped, so this equals g01 link 1001"
+    }
+  ],
+  "processedMessages": [
+    "g01-normal-two-links",
+    "g02-opaque-tracking-links",
+    "g03-digest-seven-links",
+    "g04-captcha-redirect-first",
+    "g05-captcha-redirect-second",
+    "g06-lifecycle-correspondence",
+    "g07-duplicate-with-tracking-param"
+  ],
+  "decisions": [
+    {
+      "id": "g01-normal-two-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/1001/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1001/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g01-normal-two-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/1002/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1002/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g02-opaque-tracking-links",
+      "decision": "rejected_no_job_link",
+      "matched": null,
+      "messageType": "alert",
+      "resolveStatus": null,
+      "company": null,
+      "title": null
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2001/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2001/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2002/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2002/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2003/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2003/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2004/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2004/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2005/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2005/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2006/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2006/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g03-digest-seven-links",
+      "decision": "imported",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/2007/view",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2007/view",
+      "resolveStatus": "http_200",
+      "company": "",
+      "title": ""
+    },
+    {
+      "id": "g04-captcha-redirect-first",
+      "decision": "rejected_no_job_link",
+      "matched": null,
+      "messageType": "alert",
+      "resolveStatus": null,
+      "company": null,
+      "title": null
+    },
+    {
+      "id": "g05-captcha-redirect-second",
+      "decision": "rejected_no_job_link",
+      "matched": null,
+      "messageType": "alert",
+      "resolveStatus": null,
+      "company": null,
+      "title": null
+    },
+    {
+      "id": "g06-lifecycle-correspondence",
+      "decision": "rejected_lifecycle_correspondence",
+      "matched": "thank you for applying",
+      "messageType": null,
+      "resolveStatus": null,
+      "company": null,
+      "title": null
+    },
+    {
+      "id": "g07-duplicate-with-tracking-param",
+      "decision": "duplicate",
+      "matched": null,
+      "messageType": "alert",
+      "rawUrl": "http://127.0.0.1:PORT/jobs/1001/view?utm_source=mail",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1001/view",
+      "resolveStatus": "http_200",
+      "company": "Acme Corp",
+      "title": "Senior Engineer"
+    }
+  ],
+  "queue": [
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1001/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1002/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2001/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2002/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2003/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2004/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2005/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2006/view"
+    },
+    {
+      "queueState": "pending",
+      "postedAt": null,
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2007/view"
+    }
+  ],
+  "postings": [
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1001/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/1002/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2001/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2002/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2003/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2004/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2005/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2006/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    },
+    {
+      "provider": "gmail:Job Alerts",
+      "canonicalUrl": "http://127.0.0.1:PORT/jobs/2007/view",
+      "postingTitle": "",
+      "company": null,
+      "snapshot": {
+        "sourceMethod": "email",
+        "contentType": "text/plain",
+        "captureStatus": "success"
+      },
+      "fact": {
+        "title": null,
+        "company": null,
+        "extractionMethod": "verbatim"
+      }
+    }
+  ]
+}

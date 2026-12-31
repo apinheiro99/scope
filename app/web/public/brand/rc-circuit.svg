@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520" fill="none">
+  <defs>
+    <filter id="g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g stroke="#ff2a45" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="bevel" opacity=".34" filter="url(#g)">
+    <path d="M0 60 H70 L96 86 H190 L214 62 H330 L356 88 H520"/>
+    <path d="M0 132 H48 L74 158 H150 L172 180 H260 L282 158 H404 L430 132 H520"/>
+    <path d="M0 214 H110 L134 238 H212 L236 214 H300 L326 240 H468 L494 214 H520"/>
+    <path d="M0 292 H62 L88 318 H176 L200 294 H344 L370 320 H430 L456 294 H520"/>
+    <path d="M0 372 H140 L164 396 H250 L274 372 H382 L408 398 H520"/>
+    <path d="M0 448 H84 L108 424 H198 L222 450 H336 L360 426 H452 L478 452 H520"/>
+    <path d="M70 0 V60 M190 86 V140 L214 164 V230"/>
+    <path d="M330 0 V62 M404 158 V214 M150 158 V240"/>
+    <path d="M260 180 V292 M468 240 V300 L444 324 V372"/>
+    <path d="M110 214 V292 M344 294 V372 M62 292 V372"/>
+    <path d="M250 396 V520 M382 372 V450 M176 318 V396"/>
+    <path d="M84 448 V520 M336 450 V520 M452 426 V520"/>
+  </g>
+  <g fill="#0a0002" stroke="#ff4d63" stroke-width="1.4" opacity=".55" filter="url(#g)">
+    <circle cx="70" cy="60" r="4"/><circle cx="214" cy="62" r="4"/><circle cx="356" cy="88" r="4"/>
+    <circle cx="74" cy="158" r="4"/><circle cx="282" cy="158" r="4"/><circle cx="430" cy="132" r="4"/>
+    <circle cx="134" cy="238" r="4"/><circle cx="326" cy="240" r="4"/><circle cx="494" cy="214" r="4"/>
+    <circle cx="88" cy="318" r="4"/><circle cx="200" cy="294" r="4"/><circle cx="456" cy="294" r="4"/>
+    <circle cx="164" cy="396" r="4"/><circle cx="274" cy="372" r="4"/><circle cx="408" cy="398" r="4"/>
+    <circle cx="108" cy="424" r="4"/><circle cx="360" cy="426" r="4"/><circle cx="478" cy="452" r="4"/>
+  </g>
+  <g fill="#ff2a45" opacity=".5">
+    <rect x="236" y="206" width="8" height="8"/><rect x="392" y="150" width="6" height="6"/><rect x="40" y="286" width="6" height="6"/>
+    <rect x="300" y="440" width="8" height="8"/><rect x="480" y="360" width="6" height="6"/>
+  </g>
+</svg>

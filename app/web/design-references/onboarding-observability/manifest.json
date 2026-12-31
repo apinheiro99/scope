@@ -1,0 +1,24 @@
+{
+  "story": 719,
+  "task": 735,
+  "note": "Non-public design references for the Onboarding Observability UI. Originals are exact Taiga Story #719 attachment bytes (sha1 verified against Taiga). Do not serve or optimize them in place; production derivatives live in app/web/public/brand and are mapped below. Frames are CONTENT/layout references only: every number, date and name in them is illustrative. Attachment 23 is the dark shared-shell chrome authority and overrides the per-route chrome of the frames.",
+  "references": [
+    { "attachmentId": 7,  "file": "07-wordmark.png", "sourceName": "wordmark.png", "sha1": "b50bdd8b68c7f6bfb1c784728872349de14d4b66", "bytes": 1491727, "width": 2172, "height": 724, "role": "wordmark", "authority": "approved red chrome SCOPE wordmark, target in O, transparent" },
+    { "attachmentId": 8,  "file": "08-frame1-observability-onboarding.png", "sourceName": "frame1-observability-onboarding.png", "sha1": "50ee56c9ea9285fe17abfd8cb4f956cd586c344a", "bytes": 1949444, "width": 1672, "height": 941, "role": "frame-1", "authority": "content/layout reference; chrome superseded by attachment 23" },
+    { "attachmentId": 9,  "file": "09-frame2-onboarding-overview.png", "sourceName": "frame2-onboarding-overview.png", "sha1": "5a44f7b7d8251258d74c07b1744f510aa82c8adb", "bytes": 1929322, "width": 1672, "height": 941, "role": "frame-2", "authority": "content/layout reference; chrome superseded by attachment 23" },
+    { "attachmentId": 10, "file": "10-frame3-execution-discovery-drilldown.png", "sourceName": "frame3-execution-discovery-drilldown.png", "sha1": "37151cd4122219122b119c2f2cf58be6c66fcdf4", "bytes": 1927567, "width": 1672, "height": 941, "role": "frame-3", "authority": "content/layout reference; chrome superseded by attachment 23" },
+    { "attachmentId": 11, "file": "11-frame4-config-logs.png", "sourceName": "frame4-config-logs.png", "sha1": "2fc027ec6e8772a1d0f623760c52fad88b7a49ab", "bytes": 1919909, "width": 1672, "height": 941, "role": "frame-4", "authority": "Config and Logs companion board, not one route; chrome superseded by attachment 23" },
+    { "attachmentId": 12, "file": "12-scope-circuit-background.png", "sourceName": "scope-circuit-background.png", "sha1": "f4831142c8f499c020340789a70abf901a55cd5b", "bytes": 1803284, "width": 1672, "height": 941, "role": "circuit-source", "authority": "approved red/black 16:9 circuit HUD; no production derivative in #735 (see productionAssets)" },
+    { "attachmentId": 13, "file": "13-scope-emblem-s-eagle.png", "sourceName": "scope-emblem-s-eagle.png", "sha1": "d375e99231cc61310b623ffc516a540eb6ec380f", "bytes": 2160737, "width": 1254, "height": 1254, "role": "emblem-source", "authority": "approved standalone circular S emblem; prepared as an asset only, not placed in the adopted shell" },
+    { "attachmentId": 23, "file": "23-cyberpunk-runtime-control-dashboard.png", "sourceName": "Cyberpunk Runtime Control Dashboard.png", "sha1": "1aecd6fad6f7522a2da7f8f4b98d72a18ed6d186", "bytes": 1972997, "width": 1672, "height": 941, "role": "shared-shell-authority", "authority": "latest PO-approved DARK shared-shell visual authority (topbar geometry, wordmark, backdrop tone)" }
+  ],
+  "productionAssets": [
+    { "file": "app/web/public/brand/scope-wordmark-approved.png", "sha1": "7975a2c72146d6459915724edc3d504c1f31b203", "sourceAttachmentId": 7, "width": 2172, "height": 724, "format": "png", "alpha": true, "note": "256-colour palette PNG (1.49 MB -> 427 KB), same pixels and aspect as the source; consumed ONLY by app-chrome/scope-topbar.tsx. Replaces the legacy scope-wordmark-full.png in the shared topbar: that legacy file is an S-emblem lockup that is NOT attachment 7." },
+    { "file": "app/web/public/brand/scope-emblem-s-eagle.png", "sha1": "9b31b1d47227a086d8b5467f53f8ef435a99a3c8", "sourceAttachmentId": 13, "width": 640, "height": 640, "format": "png", "alpha": true, "note": "downscaled from 1254, no upscaling; unused by any route (the top wordmark is the sole prominent identity); placement is owned by the final UI Task" },
+    { "file": "app/web/public/brand/rc-circuit.svg", "sha1": "ef30309cf15db3291a4d8f20944fca369dcd8fe3", "sourceAttachmentId": null, "note": "central shared vector circuit treatment authored in #769 and allowed by Story #719 as the initial shared background; NOT derived from attachment 12. Kept, so swapping it later still updates every adopted route from scope-chrome.css" }
+  ],
+  "legacyNotApproved": [
+    { "file": "app/web/public/brand/scope-wordmark-full.png", "reason": "S-emblem lockup that differs from attachment 7; still used by Hero and the onboarding console on non-adopted routes, untouched" },
+    { "file": "app/web/public/brand/scope-s-mark.png", "reason": "660x720 legacy S mark, provenance against attachment 13 not proven" }
+  ]
+}

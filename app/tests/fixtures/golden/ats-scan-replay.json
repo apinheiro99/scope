@@ -1,0 +1,221 @@
+{
+  "afterFirstScan": {
+    "queue": [
+      {
+        "queueState": "pending",
+        "postedAt": null,
+        "canonicalUrl": "https://boards.example.com/golden/2001"
+      },
+      {
+        "queueState": "pending",
+        "postedAt": null,
+        "canonicalUrl": "https://boards.example.com/golden/2003"
+      },
+      {
+        "queueState": "pending",
+        "postedAt": null,
+        "canonicalUrl": "https://boards.example.com/golden/2005"
+      }
+    ],
+    "scanHistory": [
+      {
+        "url": "https://boards.example.com/golden/2001",
+        "portal": "local-parser",
+        "title": "Strategic Finance Manager",
+        "company": "Golden Defense",
+        "status": "added",
+        "location": "Costa Mesa, CA",
+        "normalizedCompany": "golden defense"
+      },
+      {
+        "url": "https://boards.example.com/golden/2003?utm_source=feed",
+        "portal": "local-parser",
+        "title": "Strategic Finance Analyst",
+        "company": "Golden Defense",
+        "status": "added",
+        "location": "Remote",
+        "normalizedCompany": "golden defense"
+      },
+      {
+        "url": "https://boards.example.com/golden/2005",
+        "portal": "local-parser",
+        "title": "Director, Strategic Finance",
+        "company": "Golden Defense",
+        "status": "added",
+        "location": "Huntsville, AL",
+        "normalizedCompany": "golden defense"
+      }
+    ],
+    "scanRuns": [
+      {
+        "status": "completed",
+        "companies": 1,
+        "boards": 0,
+        "found": 6,
+        "filteredTitle": 1,
+        "filteredLocation": 0,
+        "dupes": 2,
+        "newAdded": 3,
+        "errors": 0
+      }
+    ],
+    "postings": [
+      {
+        "company": "Golden Defense",
+        "title": "Strategic Finance Manager",
+        "provider": "local-parser",
+        "canonicalUrl": "https://boards.example.com/golden/2001",
+        "sourceMethod": "ats-api",
+        "contentType": "application/json",
+        "captureStatus": "success",
+        "location": "Costa Mesa, CA",
+        "extractionMethod": "verbatim"
+      },
+      {
+        "company": "Golden Defense",
+        "title": "Strategic Finance Analyst",
+        "provider": "local-parser",
+        "canonicalUrl": "https://boards.example.com/golden/2003",
+        "sourceMethod": "ats-api",
+        "contentType": "application/json",
+        "captureStatus": "success",
+        "location": "Remote",
+        "extractionMethod": "verbatim"
+      },
+      {
+        "company": "Golden Defense",
+        "title": "Director, Strategic Finance",
+        "provider": "local-parser",
+        "canonicalUrl": "https://boards.example.com/golden/2005",
+        "sourceMethod": "ats-api",
+        "contentType": "application/json",
+        "captureStatus": "success",
+        "location": "Huntsville, AL",
+        "extractionMethod": "verbatim"
+      }
+    ],
+    "sourceHealth": [
+      {
+        "company": "Golden Defense",
+        "status": "reachable"
+      }
+    ]
+  },
+  "afterSecondScan": {
+    "queue": [
+      {
+        "queueState": "pending",
+        "postedAt": null,
+        "canonicalUrl": "https://boards.example.com/golden/2001"
+      },
+      {
+        "queueState": "pending",
+        "postedAt": null,
+        "canonicalUrl": "https://boards.example.com/golden/2003"
+      },
+      {
+        "queueState": "pending",
+        "postedAt": null,
+        "canonicalUrl": "https://boards.example.com/golden/2005"
+      }
+    ],
+    "scanHistory": [
+      {
+        "url": "https://boards.example.com/golden/2001",
+        "portal": "local-parser",
+        "title": "Strategic Finance Manager",
+        "company": "Golden Defense",
+        "status": "added",
+        "location": "Costa Mesa, CA",
+        "normalizedCompany": "golden defense"
+      },
+      {
+        "url": "https://boards.example.com/golden/2003?utm_source=feed",
+        "portal": "local-parser",
+        "title": "Strategic Finance Analyst",
+        "company": "Golden Defense",
+        "status": "added",
+        "location": "Remote",
+        "normalizedCompany": "golden defense"
+      },
+      {
+        "url": "https://boards.example.com/golden/2005",
+        "portal": "local-parser",
+        "title": "Director, Strategic Finance",
+        "company": "Golden Defense",
+        "status": "added",
+        "location": "Huntsville, AL",
+        "normalizedCompany": "golden defense"
+      }
+    ],
+    "scanRuns": [
+      {
+        "status": "completed",
+        "companies": 1,
+        "boards": 0,
+        "found": 6,
+        "filteredTitle": 1,
+        "filteredLocation": 0,
+        "dupes": 2,
+        "newAdded": 3,
+        "errors": 0
+      },
+      {
+        "status": "completed",
+        "companies": 1,
+        "boards": 0,
+        "found": 6,
+        "filteredTitle": 1,
+        "filteredLocation": 0,
+        "dupes": 5,
+        "newAdded": 0,
+        "errors": 0
+      }
+    ],
+    "postings": [
+      {
+        "company": "Golden Defense",
+        "title": "Strategic Finance Manager",
+        "provider": "local-parser",
+        "canonicalUrl": "https://boards.example.com/golden/2001",
+        "sourceMethod": "ats-api",
+        "contentType": "application/json",
+        "captureStatus": "success",
+        "location": "Costa Mesa, CA",
+        "extractionMethod": "verbatim"
+      },
+      {
+        "company": "Golden Defense",
+        "title": "Strategic Finance Analyst",
+        "provider": "local-parser",
+        "canonicalUrl": "https://boards.example.com/golden/2003",
+        "sourceMethod": "ats-api",
+        "contentType": "application/json",
+        "captureStatus": "success",
+        "location": "Remote",
+        "extractionMethod": "verbatim"
+      },
+      {
+        "company": "Golden Defense",
+        "title": "Director, Strategic Finance",
+        "provider": "local-parser",
+        "canonicalUrl": "https://boards.example.com/golden/2005",
+        "sourceMethod": "ats-api",
+        "contentType": "application/json",
+        "captureStatus": "success",
+        "location": "Huntsville, AL",
+        "extractionMethod": "verbatim"
+      }
+    ],
+    "sourceHealth": [
+      {
+        "company": "Golden Defense",
+        "status": "reachable"
+      },
+      {
+        "company": "Golden Defense",
+        "status": "reachable"
+      }
+    ]
+  }
+}

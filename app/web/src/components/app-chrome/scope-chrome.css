@@ -1,0 +1,98 @@
+/* Shared SCOPE app chrome (Task #769): the approved cyberpunk reference (Cyberpunk Runtime Control Dashboard.png), applied under .scope-chrome,
+   which AppShell sets for every NAV_ITEMS route and its descendants. Accent/glow/edge colors come from the --chrome-* tokens
+   (styles/tokens.css), the one owner: change them there, never here or in a route. The card-framed
+   class below is the framed variant of scope-ui/card.tsx. */
+.scope-chrome {
+  background-color: #000;
+  /* The circuit is atmosphere: a wash of the page ground keeps its lines from competing with the text over them. */
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--bg) var(--chrome-wash), transparent), color-mix(in srgb, var(--bg) var(--chrome-wash), transparent)),
+    radial-gradient(ellipse 50% 140px at 50% 0%, rgba(var(--chrome-glow-rgb), 0.16), transparent),
+    url("/brand/rc-circuit.svg");
+  background-size: auto, auto, 520px 520px;
+}
+.scope-chrome::after {
+  /* red vignette frame around the whole screen */
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  box-shadow: inset 0 0 60px rgba(var(--chrome-glow-rgb), 0.07), inset 0 0 2px rgba(var(--chrome-edge-rgb), 0.4);
+}
+
+.scope-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 76px; /* the sticky sidebar starts exactly here; content must not grow the bar */
+  padding: 4px 24px 4px 16px;
+  border-bottom: 1px solid rgba(var(--chrome-accent-rgb), 0.75);
+  box-shadow: 0 6px 22px rgba(var(--chrome-glow-rgb), 0.28);
+  background:
+    linear-gradient(118deg, transparent 38%, rgba(var(--chrome-accent-rgb), 0.34) 46%, transparent 52%),
+    linear-gradient(112deg, transparent 58%, rgba(var(--chrome-accent-rgb), 0.22) 63%, transparent 68%),
+    linear-gradient(90deg, rgba(var(--chrome-deep-rgb), 0.6), rgba(5, 0, 1, 0.5) 45%, rgba(var(--chrome-deep-rgb), 0.55)),
+    url("/brand/rc-circuit.svg") color-mix(in srgb, #000 45%, rgb(var(--chrome-deep-rgb)));
+  background-size: auto, auto, auto, 380px 380px;
+}
+/* Below md the mobile header (menu button) is the sticky bar; a sticky topbar would cover it on scroll. */
+@media (max-width: 767px) {
+  .scope-topbar {
+    position: static;
+    justify-content: center;
+    height: auto;
+    min-height: 52px;
+  }
+  .scope-topbar .scope-topbar-wordmark {
+    height: 44px;
+  }
+}
+.scope-topbar-wordmark {
+  filter: drop-shadow(0 0 8px rgba(var(--chrome-accent-rgb), 0.8));
+}
+.scope-topbar-tag {
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  padding-left: 24px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.scope-topbar-slogan {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--chrome-accent);
+  text-shadow: 0 0 10px rgba(var(--chrome-accent-rgb), 0.8);
+}
+
+
+/* panels */
+.card-framed {
+  border-color: rgba(var(--chrome-accent-rgb), 0.32);
+  background: color-mix(in srgb, var(--control-popup-bg) 97%, var(--chrome-accent));
+  box-shadow: 0 0 6px rgba(var(--chrome-glow-rgb), 0.14);
+}
+.card-framed[data-active="true"] {
+  border-color: var(--chrome-accent-bright);
+  box-shadow: 0 0 10px rgba(var(--chrome-accent-rgb), 0.5);
+}
+
+/* the shared sidebar stays as is; behind it the circuit art is covered so the navigation keeps absolute priority */
+.scope-chrome aside {
+  background: color-mix(in srgb, var(--bg) 98%, var(--chrome-accent)) !important;
+}
+.scope-chrome aside {
+  /* Shared navigation is frozen beneath the frozen topbar; only the main content scrolls. */
+  position: sticky !important;
+  top: 76px !important;
+  align-self: flex-start;
+  height: calc(100vh - 76px) !important;
+}

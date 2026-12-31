@@ -1,0 +1,458 @@
+{
+  "firstScan": {
+    "exit": 0,
+    "summary": [
+      "Companies scanned:     4",
+      "Total jobs found:      10",
+      "Filtered by title:     2 removed",
+      "Filtered by location:  1 removed",
+      "Duplicates:            2 skipped",
+      "Blacklisted:           1 skipped (blacklist)",
+      "New offers added:      4",
+      "🟡 1 target(s) live but empty: Empty Co",
+      "Errors (1):",
+      "  ✗ Broken Co: Command failed: node tests/fixtures/ats-filter-mix-board.ts --board broken",
+      "  + Mix Co | Strategic Finance Lead | Remote",
+      "  + Mix Co | Strategic Finance Manager | Remote",
+      "  + Mix Co | Strategic Finance Director | Remote",
+      "  + Mix Co | Strategic Finance Partner | Austin, TX",
+      "Results saved to data/scope-test (postings, scan_history)"
+    ],
+    "rows": {
+      "queue": [
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1001"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1004"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1005"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1007"
+        }
+      ],
+      "scanHistory": [
+        {
+          "url": "https://boards.example.com/mix/1001",
+          "portal": "local-parser",
+          "title": "Strategic Finance Lead",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1004",
+          "portal": "local-parser",
+          "title": "Strategic Finance Manager",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1005",
+          "portal": "local-parser",
+          "title": "Strategic Finance Director",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1007",
+          "portal": "local-parser",
+          "title": "Strategic Finance Partner",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Austin, TX",
+          "normalizedCompany": "mix"
+        }
+      ],
+      "scanRuns": [
+        {
+          "status": "completed",
+          "companies": 4,
+          "boards": 0,
+          "found": 10,
+          "filteredTitle": 2,
+          "filteredLocation": 1,
+          "filteredBlacklist": 1,
+          "dupes": 2,
+          "newAdded": 4,
+          "errors": 1
+        }
+      ],
+      "postings": [
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Lead",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1001"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Manager",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1004"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Director",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1005"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Partner",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1007"
+        }
+      ],
+      "sourceHealth": [
+        {
+          "company": "Blocked Corp",
+          "status": "reachable"
+        },
+        {
+          "company": "Broken Co",
+          "status": "unknown"
+        },
+        {
+          "company": "Empty Co",
+          "status": "empty"
+        },
+        {
+          "company": "Mix Co",
+          "status": "reachable"
+        }
+      ]
+    }
+  },
+  "secondScan": {
+    "exit": 0,
+    "summary": [
+      "Companies scanned:     4",
+      "Total jobs found:      10",
+      "Filtered by title:     2 removed",
+      "Filtered by location:  1 removed",
+      "Duplicates:            6 skipped",
+      "Blacklisted:           1 skipped (blacklist)",
+      "New offers added:      0",
+      "🟡 1 target(s) live but empty: Empty Co",
+      "Errors (1):",
+      "  ✗ Broken Co: Command failed: node tests/fixtures/ats-filter-mix-board.ts --board broken"
+    ],
+    "rows": {
+      "queue": [
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1001"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1004"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1005"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1007"
+        }
+      ],
+      "scanHistory": [
+        {
+          "url": "https://boards.example.com/mix/1001",
+          "portal": "local-parser",
+          "title": "Strategic Finance Lead",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1004",
+          "portal": "local-parser",
+          "title": "Strategic Finance Manager",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1005",
+          "portal": "local-parser",
+          "title": "Strategic Finance Director",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1007",
+          "portal": "local-parser",
+          "title": "Strategic Finance Partner",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Austin, TX",
+          "normalizedCompany": "mix"
+        }
+      ],
+      "scanRuns": [
+        {
+          "status": "completed",
+          "companies": 4,
+          "boards": 0,
+          "found": 10,
+          "filteredTitle": 2,
+          "filteredLocation": 1,
+          "filteredBlacklist": 1,
+          "dupes": 2,
+          "newAdded": 4,
+          "errors": 1
+        },
+        {
+          "status": "completed",
+          "companies": 4,
+          "boards": 0,
+          "found": 10,
+          "filteredTitle": 2,
+          "filteredLocation": 1,
+          "filteredBlacklist": 1,
+          "dupes": 6,
+          "newAdded": 0,
+          "errors": 1
+        }
+      ],
+      "postings": [
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Lead",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1001"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Manager",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1004"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Director",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1005"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Partner",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1007"
+        }
+      ],
+      "sourceHealth": [
+        {
+          "company": "Blocked Corp",
+          "status": "reachable"
+        },
+        {
+          "company": "Blocked Corp",
+          "status": "reachable"
+        },
+        {
+          "company": "Broken Co",
+          "status": "unknown"
+        },
+        {
+          "company": "Broken Co",
+          "status": "unknown"
+        },
+        {
+          "company": "Empty Co",
+          "status": "empty"
+        },
+        {
+          "company": "Empty Co",
+          "status": "empty"
+        },
+        {
+          "company": "Mix Co",
+          "status": "reachable"
+        },
+        {
+          "company": "Mix Co",
+          "status": "reachable"
+        }
+      ]
+    }
+  },
+  "dryRun": {
+    "exit": 0,
+    "summary": [
+      "(dry run — no files will be written)",
+      "Companies scanned:     4",
+      "Total jobs found:      10",
+      "Filtered by title:     2 removed",
+      "Filtered by location:  1 removed",
+      "Duplicates:            2 skipped",
+      "Blacklisted:           1 skipped (blacklist)",
+      "New offers added:      4",
+      "🟡 1 target(s) live but empty: Empty Co",
+      "Errors (1):",
+      "  ✗ Broken Co: Command failed: node tests/fixtures/ats-filter-mix-board.ts --board broken",
+      "  + Mix Co | Strategic Finance Lead | Remote",
+      "  + Mix Co | Strategic Finance Manager | Remote",
+      "  + Mix Co | Strategic Finance Director | Remote",
+      "  + Mix Co | Strategic Finance Partner | Austin, TX",
+      "(dry run — run without --dry-run to save results)"
+    ],
+    "rows": {
+      "queue": [],
+      "scanHistory": [],
+      "scanRuns": [],
+      "postings": [],
+      "sourceHealth": []
+    }
+  },
+  "companyRun": {
+    "exit": 0,
+    "summary": [
+      "Companies scanned:     1",
+      "Total jobs found:      9",
+      "Filtered by title:     2 removed",
+      "Filtered by location:  1 removed",
+      "Duplicates:            2 skipped",
+      "Blacklisted:           0 skipped (blacklist)",
+      "New offers added:      4",
+      "  + Mix Co | Strategic Finance Lead | Remote",
+      "  + Mix Co | Strategic Finance Manager | Remote",
+      "  + Mix Co | Strategic Finance Director | Remote",
+      "  + Mix Co | Strategic Finance Partner | Austin, TX",
+      "Results saved to data/scope-test (postings, scan_history)"
+    ],
+    "rows": {
+      "queue": [
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1001"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1004"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1005"
+        },
+        {
+          "queueState": "pending",
+          "postedAt": null,
+          "canonicalUrl": "https://boards.example.com/mix/1007"
+        }
+      ],
+      "scanHistory": [
+        {
+          "url": "https://boards.example.com/mix/1001",
+          "portal": "local-parser",
+          "title": "Strategic Finance Lead",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1004",
+          "portal": "local-parser",
+          "title": "Strategic Finance Manager",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1005",
+          "portal": "local-parser",
+          "title": "Strategic Finance Director",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Remote",
+          "normalizedCompany": "mix"
+        },
+        {
+          "url": "https://boards.example.com/mix/1007",
+          "portal": "local-parser",
+          "title": "Strategic Finance Partner",
+          "company": "Mix Co",
+          "status": "added",
+          "location": "Austin, TX",
+          "normalizedCompany": "mix"
+        }
+      ],
+      "scanRuns": [
+        {
+          "status": "completed",
+          "companies": 1,
+          "boards": 0,
+          "found": 9,
+          "filteredTitle": 2,
+          "filteredLocation": 1,
+          "filteredBlacklist": 0,
+          "dupes": 2,
+          "newAdded": 4,
+          "errors": 0
+        }
+      ],
+      "postings": [
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Lead",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1001"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Manager",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1004"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Director",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1005"
+        },
+        {
+          "company": "Mix Co",
+          "title": "Strategic Finance Partner",
+          "provider": "local-parser",
+          "canonicalUrl": "https://boards.example.com/mix/1007"
+        }
+      ],
+      "sourceHealth": [
+        {
+          "company": "Mix Co",
+          "status": "reachable"
+        }
+      ]
+    }
+  }
+}

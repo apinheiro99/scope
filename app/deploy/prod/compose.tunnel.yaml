@@ -1,0 +1,21 @@
+# Added to compose.yaml on a host that has /projects/scope-private/tunnel (production only): the Secure MCP Tunnel to the MCP server of `scope`.
+# The directory holds the tunnel-client binary, tunnel-client.yaml, api-key and mcp.auth; none of it is baked into an image.
+services:
+  # The tunnel is another container, so the web asks it for its state by name (not published on the host).
+  scope:
+    environment:
+      SCOPE_TUNNEL_HEALTH_URL: http://scope-tunnel:8081
+  scope-tunnel:
+    container_name: scope-tunnel
+    image: node:24-bookworm-slim
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["/run/scope-tunnel/tunnel-client", "run", "--config", "/run/scope-tunnel/tunnel-client.yaml", "--health.listen-addr", "0.0.0.0:8081"]
+    # The tunnel checks its target once at startup, so it waits for a healthy SCOPE.
+    depends_on:
+      scope:
+        condition: service_healthy
+    volumes:
+      - /projects/scope-private/tunnel:/run/scope-tunnel:ro
+      # The slim image has no CA store: share the host's.
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro

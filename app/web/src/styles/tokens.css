@@ -1,0 +1,227 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   SCOPE design tokens: the one owner of every color of the interface.
+   There is a single, dark interface. A value is defined once, here, and every
+   component reads it; no page defines or overrides a color.
+   See docs/ARCHITECTURE.md#web-design-system.
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  /* Ground and panels. Panels are opaque, so the background art never runs behind text. */
+  --bg: #08080a;
+  --bg-2: #0d0d10;
+  --surface: #131317;
+  --surface-hover: #1d1d23;
+  --border: #2a2a31;
+
+  /* Text, strongest to weakest. All three pass AA on the ground and on panels. */
+  --fg: #ededf0;
+  --muted: #a9a9b3;
+  --faint: #8a8a95;
+  --landing: var(--fg);
+
+  /* Brand. The crimson is the approved asset color; as text it needs a lighter value. */
+  --crimson: #dc0a2d;
+  --crimson-bright: var(--brand-text);
+  --brand: var(--crimson);
+  --brand-text: #ff4d63;
+  --silver: #a6a9af;
+
+  /* Status: one color for one condition on every screen. Attention is amber, unknown is blue: "no reliable data yet" is not the
+     same signal as "needs attention". */
+  --ok: rgb(101, 224, 145);
+  --ok-bg: rgba(101, 224, 145, 0.12);
+  --ok-border: rgba(101, 224, 145, 0.3);
+  --ok-glow: rgba(101, 224, 145, 0.45);
+  --attention: rgb(242, 191, 73);
+  --attention-bg: rgba(242, 191, 73, 0.12);
+  --attention-border: rgba(242, 191, 73, 0.3);
+  --attention-glow: rgba(242, 191, 73, 0.45);
+  --error: rgb(255, 122, 136);
+  --error-bg: rgba(255, 92, 110, 0.12);
+  --error-border: rgba(255, 92, 110, 0.35);
+  --error-glow: rgba(255, 92, 110, 0.45);
+  --unknown: rgb(120, 178, 250);
+  --unknown-bg: rgba(96, 165, 250, 0.13);
+  --unknown-border: rgba(96, 165, 250, 0.3);
+  --unknown-glow: rgba(96, 165, 250, 0.45);
+  --no-data: var(--silver);
+  --no-data-bg: rgba(166, 169, 175, 0.1);
+  /* The API does not answer: distinct from Attention. */
+  --unreachable: rgb(224, 138, 60);
+  --unreachable-bg: rgba(224, 138, 60, 0.13);
+
+  /* The same values under the names of the Tailwind `dash-*` utilities. */
+  --dash-card-bg: var(--surface);
+  --dash-card-border: var(--border);
+  --dash-fg: var(--fg);
+  --dash-muted: var(--muted);
+  --dash-primary: var(--brand-text);
+  --dash-primary-bg: rgba(220, 10, 45, 0.16);
+  --dash-ok: var(--ok);
+  --dash-ok-bg: var(--ok-bg);
+  --dash-warn: var(--attention);
+  --dash-warn-bg: var(--attention-bg);
+  --dash-error: var(--error);
+  --dash-error-bg: var(--error-bg);
+  --dash-neutral: var(--silver);
+  --dash-neutral-bg: rgba(255, 255, 255, 0.05);
+  --dash-info: var(--unknown);
+  --dash-info-bg: var(--unknown-bg);
+
+  /* Shape and depth. */
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  --hero-size: clamp(2.9rem, 5.6vw, 4.9rem);
+  --hero-leading: 0.95;
+  --hero-tracking: -0.03em;
+
+  --dot: 240 5% 65% / 0.07;
+  --pre-bg: #0d0d10;
+}
+
+/* Shared app chrome palette (Task #859). The ONE owner of the shared-shell accent: scope-chrome.css (topbar, wordmark glow, frame,
+   panels, tiles) consumes these directly, and the shell navigation surfaces (desktop sidebar, mobile header/drawer, docked build badge,
+   worker pills) get the same values through the --brand* remap below, so a change here recolors the whole shell with no component edit.
+   Status colors (ok/attention/error) stay separate. */
+.scope-chrome,
+.scope-shell-accent {
+  --chrome-accent: #ff2a45;
+  --chrome-accent-bright: #ff4d63;
+  --chrome-accent-rgb: 255, 42, 69;
+  --chrome-glow-rgb: 255, 31, 61;
+  --chrome-edge-rgb: 255, 60, 85;
+  --chrome-deep-rgb: 60, 0, 10;
+  --chrome-wash: 88%; /* how much of the page ground covers the circuit art */
+}
+.scope-chrome aside,
+.scope-shell-accent {
+  --brand: var(--chrome-accent);
+  --brand-text: var(--chrome-accent-bright);
+  --brand-soft: rgba(var(--chrome-accent-rgb), 0.14);
+  /* Tailwind's brand utilities (bg-brand-soft, border-brand/30, text-brand-text) read the --color-brand* theme variables */
+  --color-brand: var(--chrome-accent);
+  --color-brand-200: var(--chrome-accent-bright);
+  --color-brand-text: var(--chrome-accent-bright);
+  --color-brand-soft: rgba(var(--chrome-accent-rgb), 0.14);
+}
+
+/* Ambient crimson glow — used by <Hero> for the Critical global state.
+   The hero reads as black first, red only as a faint atmosphere in the
+   near corner — never a wash covering the block (docs/ARCHITECTURE.md#web-design-system
+   "Hero and glow"). */
+.glow-crimson {
+  background:
+    linear-gradient(135deg, rgba(255, 92, 110, 0.08) 0%, rgba(255, 92, 110, 0.05) 18%, rgba(255, 92, 110, 0.02) 32%, rgba(0, 0, 0, 0) 48%),
+    #060606;
+  box-shadow: 0 0 32px rgba(220, 10, 45, 0.08);
+}
+
+/* The quiet panel. No tint: color inside a card always carries meaning. */
+.card-surface {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Small caps "kicker" chip above a hero headline. */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 10, 45, 0.35);
+  background: rgba(220, 10, 45, 0.14);
+  color: var(--crimson-bright);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Real-asset watermark treatment — used by <Hero> and <Watermark>. */
+.watermark {
+  opacity: 0.07;
+  filter: saturate(1.1);
+  mix-blend-mode: screen;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Governed form controls (Task #883) — the ONE owner of control appearance.
+   Native popups (select/option) cannot be transparent,
+   so --control-popup-bg is an opaque value of the same surface.
+   See docs/ARCHITECTURE.md#web-design-system "Form controls".
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  --control-bg: var(--bg-2);
+  --control-fg: var(--fg);
+  --control-border: var(--border);
+  --control-border-hover: color-mix(in srgb, var(--fg) 28%, transparent);
+  --control-focus: var(--brand-text);
+  --control-accent: var(--color-brand);
+  --control-placeholder: var(--faint);
+  --control-disabled-opacity: 0.5;
+  --control-error: var(--error);
+  --control-popup-bg: #17171c;
+  --control-popup-selected-bg: #2b2b33;
+}
+
+@layer base {
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  textarea {
+    color: var(--control-fg);
+    border-color: var(--control-border);
+  }
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  textarea { background-color: var(--control-bg); }
+  /* Embedded/borderless fields inside a composite control (search bars, inline editors) opt out explicitly. */
+  [data-control="bare"] { background-color: transparent; border-color: transparent; }
+  /* The native popup is drawn by the browser: option/optgroup must carry an
+     opaque background and foreground or the options are unreadable. */
+  select option,
+  select optgroup {
+    background-color: var(--control-popup-bg);
+    color: var(--control-fg);
+  }
+  select option:checked,
+  select option:hover { background-color: var(--control-popup-selected-bg); color: var(--control-fg); }
+  input::placeholder,
+  textarea::placeholder { color: var(--control-placeholder); }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] { accent-color: var(--control-accent); }
+  select:hover:not(:disabled),
+  input:hover:not(:disabled):not([type="checkbox"]):not([type="radio"]),
+  textarea:hover:not(:disabled) { border-color: var(--control-border-hover); }
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible { outline: 2px solid var(--control-focus); outline-offset: 1px; }
+  select:disabled,
+  input:disabled,
+  textarea:disabled { opacity: var(--control-disabled-opacity); cursor: not-allowed; }
+  [aria-invalid="true"] { border-color: var(--control-error); }
+
+  /* One keyboard focus ring for links, buttons and disclosure widgets. */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible { outline: 2px solid var(--control-focus); outline-offset: 2px; }
+
+  /* Tables: digits align in columns and the row under the pointer is easy to follow. */
+  table { font-variant-numeric: tabular-nums; }
+  tbody tr:hover { background-color: color-mix(in srgb, var(--fg) 4%, transparent); }
+}
+
+/* Solid action fills (primary / destructive buttons). White text sits on both. */
+:root {
+  --action-primary: var(--color-brand);
+  --action-primary-hover: var(--color-brand-200);
+  --action-danger: #dc2626;
+  --action-danger-hover: #b91c1c;
+  --action-fg: #ffffff;
+}

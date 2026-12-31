@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Installed root-owned as /usr/local/sbin/scope-deploy by app/deploy/prod/install-host.sh on every deploy.
+#   scope-deploy deploy IMAGE@DIGEST [VERSION] | rollback | seed | reset      (seed and reset: staging only)
+set -euo pipefail
+# Overridden only by the tests: sudo does not pass them on.
+lib=${SCOPE_DEPLOY_LIB:-/usr/local/lib/scope-deploy}
+root=${SCOPE_ROOT:-/projects/scope-private}
+action=$1
+read -r user pass || true
+state() { cat "$root/$1" 2>/dev/null || true; }
+current=$(state current-image) version=$(state current-version)
+# Schedules and calendar days follow the clock of the host, not the UTC default of the image.
+zone=$(readlink -f "${SCOPE_LOCALTIME:-/etc/localtime}")
+export TZ=${zone#*/zoneinfo/}
+previous=$(state previous-image) previous_version=$(state previous-version)
+environment=$(state environment)
+tunnel=()
+[ -d "$root/tunnel" ] && tunnel=(-f "$lib/compose.tunnel.yaml")
+
+# compose IMAGE VERSION ARGS...
+compose() { SCOPE_IMAGE=$1 SCOPE_VERSION=$2 docker compose -p scope --env-file "$root/.env" -f "$lib/compose.yaml" "${tunnel[@]}" "${@:3}"; }
+migrate() { compose "$1" "$2" run --rm -T scope node --import tsx src/migrate-database.ts </dev/null; }
+up() { compose "$1" "$2" up -d --wait --wait-timeout 240; }
+staging_only() { [ "$environment" = staging ] || { echo "refused: this host is not staging" >&2; exit 2; }; }
+
+# The former architecture ran one container per process, `api` among them. All but the database are stopped and renamed, never
+# removed here. A failed deploy puts them back.
+legacy=()
+find_legacy() {
+  local running
+  running=$(docker ps --filter label=com.docker.compose.project=scope --format '{{.Names}} {{.Label "com.docker.compose.service"}}')
+  grep -q ' api$' <<<"$running" || return 0
+  mapfile -t legacy < <(awk '$2 != "postgres" { print $1 }' <<<"$running")
+}
+park_legacy() { for name in "${legacy[@]}"; do docker stop -t 120 "$name" >/dev/null && docker rename "$name" "$name-legacy"; done; }
+restore_legacy() {
+  compose "$1" "" rm -sf scope scope-tunnel >/dev/null 2>&1 || compose "$1" "" rm -sf scope >/dev/null
+  for name in "${legacy[@]}"; do docker rename "$name-legacy" "$name" && docker start "$name" >/dev/null; done
+}
+
+case "$action" in
+  deploy)
+    image=$2 new_version=${3:-}
+    [[ -z "$new_version" || "$new_version" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{6}$ ]] || { echo "refused version: $new_version" >&2; exit 2; }
+    [[ "$image" =~ ^[a-z0-9.:-]+/scope/scope@sha256:[0-9a-f]{64}$ ]] || { echo "refused image: $image" >&2; exit 2; }
+    [ "$environment" = staging ] || [ -f "$root/personal/config/profile.yml" ] ||
+      { echo "refused: $root/personal has no config/profile.yml (docs/SETUP.md)" >&2; exit 2; }
+    export DOCKER_CONFIG; DOCKER_CONFIG=$(mktemp -d); trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+    printf '%s' "$pass" | docker login -u "$user" --password-stdin "${image%%/*}" >/dev/null
+    docker pull -q "$image"
+    # First run only: the data directory starts with what the repository ships.
+    [ -n "$(ls -A "$root/data")" ] || docker run --rm -v "$root/data:/seed" "$image" cp -a /app/data/. /seed/
+    # The database is dumped before anything changes; only the latest dump is kept. A removed database container has nothing to dump.
+    database=$(docker ps -a --filter 'name=^scope-postgres$' --format '{{.Names}}')
+    if [ -n "$current" ] && [ -n "$database" ]; then
+      (umask 077; docker exec scope-postgres pg_dump -U scope -Fc scope >"$root/backups/before-deploy.dump.tmp")
+      mv "$root/backups/before-deploy.dump.tmp" "$root/backups/before-deploy.dump"
+    fi
+    find_legacy
+    park_legacy
+    # The schema is brought up to date before the new version starts; a refused migration never replaces the running one.
+    if ! { compose "$image" "$new_version" up -d --wait postgres &&
+           migrate "$image" "$new_version" &&
+           up "$image" "$new_version"; }; then
+      compose "$image" "$new_version" logs --tail 80 scope >&2 || true
+      if [ "${#legacy[@]}" -gt 0 ]; then restore_legacy "$image"; elif [ -n "$current" ]; then up "$current" "$version"; fi
+      echo "deploy failed; the previous version is back" >&2
+      exit 1
+    fi
+    if [ "${#legacy[@]}" -gt 0 ]; then
+      rm -f "$root/previous-image" "$root/previous-version" # an image of the former architecture cannot run in this stack
+    elif [ -n "$current" ] && [ "$current" != "$image" ]; then
+      echo "$current" >"$root/previous-image"; echo "$version" >"$root/previous-version"
+    fi
+    echo "$image" >"$root/current-image"
+    echo "$new_version" >"$root/current-version"
+    # Only the running and the previous version stay on the host.
+    keep=$(state previous-image)
+    for old in $(docker images --digests --format '{{.Repository}}@{{.Digest}}' "${image%@*}"); do
+      [ "$old" = "$image" ] || [ "$old" = "$keep" ] || docker rmi "$old" >/dev/null 2>&1 || true
+    done
+    ;;
+  rollback)
+    [ -n "$previous" ] || { echo "no previous image" >&2; exit 1; }
+    up "$previous" "$previous_version"
+    echo "$previous_version" >"$root/current-version"
+    echo "$previous" >"$root/current-image"
+    ;;
+  seed)
+    staging_only
+    docker exec scope node --import tsx src/staging-seed.ts
+    ;;
+  reset)
+    staging_only
+    [ -n "$current" ] || { echo "nothing deployed" >&2; exit 1; }
+    compose "$current" "$version" down
+    find "$root/postgres" -mindepth 1 -delete
+    migrate "$current" "$version"
+    up "$current" "$version"
+    ;;
+  *) echo "usage: scope-deploy deploy IMAGE@DIGEST [VERSION] | rollback | seed | reset" >&2; exit 2 ;;
+esac
+echo "running: $(state current-image)"

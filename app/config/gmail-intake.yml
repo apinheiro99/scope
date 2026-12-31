@@ -1,0 +1,98 @@
+# Gmail intake config (user layer — gitignored, never auto-updated)
+#
+# Trusted labels: every label equal to or nested under these prefixes is
+# auto-discovered via the Gmail API at runtime (Jobs, Jobs/LinkedIn,
+# Career/Alerts, Career/Opportunities, ... — no need to list sublabels by
+# hand, and new sublabels are picked up automatically on the next run).
+label_prefixes:
+  - "Jobs"
+  - "Career"
+
+# Explicit exact-name fallback (kept for labels that don't nest under a
+# prefix above, e.g. a flat "Career-Alerts" label name).
+labels:
+  - "Career-Alerts"
+  - "Career-Opportunities"
+
+# Broad-signal coverage — enabled per explicit instruction. This is NEVER a
+# blind full-mailbox scan: a message only counts as a candidate when it ALSO
+# matches a subject keyword below OR comes from a sender_allowlist_domains /
+# learned-sender entry. Trusted labels above have no such gate.
+#
+# broad_labels intentionally empty: no mailbox-location restriction (no
+# in:inbox / category:promotions). The user's own Gmail filters route job
+# mail out of Inbox into arbitrary labels that aren't under Jobs/Career, so
+# gating on location missed anything a filter diverted elsewhere. Gmail's
+# default search scope with no `in:` operator already covers all mail except
+# Spam/Trash — exactly "wherever a filter put it" — while the signal gate
+# above still prevents a blind scan. Repopulate this list (e.g. back to
+# ["in:inbox", "category:promotions"]) to restore the location-gated
+# behavior if ever needed.
+include_broad_labels: true
+broad_labels: []
+
+subject_keywords:
+  - "job"
+  - "career"
+  - "hiring"
+  - "opportunity"
+  - "position"
+  - "role"
+  - "application"
+  - "recruiter"
+  - "interview"
+
+# Lifecycle correspondence (your own application status, interview scheduling,
+# rejections) is denylisted outright, regardless of label/sender/keyword match
+# — that's reply-watch.mjs's domain (see modes/reply-watch.md), never a new
+# lead source. Extend this list by hand if a real lifecycle email slips
+# through with different phrasing.
+denylist_keywords:
+  - "thank you for applying"
+  - "thank you for your application"
+  - "your application"
+  - "application received"
+  - "application status"
+  - "interview scheduled"
+  - "interview confirmation"
+  - "invite you to interview"
+  - "we regret to inform"
+  - "not moving forward"
+  - "unfortunately"
+  - "position has been filled"
+  - "decided to move forward with other candidates"
+
+# Manually seeded known job-alert senders (domains only) — used to gate
+# Inbox/Promotions matches without requiring a subject keyword. Grows
+# automatically: a sender graduates in once it has produced
+# learned_sender_threshold real imports (tracked in
+# data/gmail-intake-learned-senders.json), so a recurring sender doesn't need
+# to be added here by hand.
+sender_allowlist_domains:
+  - jobs2web.com
+  - hi.wellfound.com
+  - connect.dice.com
+  - lounge.ai
+  - "linkedin.com"
+  - "glassdoor.com"
+  - "amazon.jobs"
+  - "nexteraenergy.com"
+  - "hays.com"
+  - "hays.net"
+  - "myjobhelper.com"
+
+# Retired sources: excluded from the Gmail query (Taiga Issue #443, PO decision 2026-10-12).
+sender_denylist_domains:
+  - "kochdavisjobs.com"
+  - "facebookmail.com"
+  - "calendar-notification@google.com"
+
+learned_sender_threshold: 2
+
+# Bound per run to avoid one giant backfill; increase for an initial catch-up
+# run, then let the checkpoint (data/gmail-intake-checkpoint.json) keep it
+# incremental afterward.
+max_emails: 300
+
+# MyJobHelper alerts use the dedicated tested digest adapter. Keep this explicit because each message can emit many opportunities.
+extract_myjobhelper: true

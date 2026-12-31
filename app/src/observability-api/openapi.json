@@ -1,0 +1,825 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SCOPE Minimal Runtime Observability API",
+    "version": "0.1.0",
+    "description": "Observability over SCOPE's schedulers, source registry, and aggregate rank-run signals. No applications/status_events, no individual scores. Mostly read-only; PATCH /schedulers/:name is the one write endpoint, gated behind the same origin-guard as every route."
+  },
+  "paths": {
+    "/screens/{screen}": {
+      "get": {
+        "summary": "One coherent snapshot of an operational screen (Story #880)",
+        "parameters": [
+          { "name": "screen", "in": "path", "required": true, "schema": { "type": "string", "enum": ["shell", "dashboard", "health", "onboarding", "observability", "pipeline", "config"] } },
+          { "name": "p", "in": "query", "required": false, "schema": { "type": "string" }, "description": "JSON object with the screen's request-driven view state" }
+        ],
+        "responses": {
+          "200": { "description": "ok: { screen, generatedAt, startedAt, durationMs, threshold, view }" },
+          "400": { "description": "invalid p or view" },
+          "404": { "description": "unknown screen" },
+          "500": { "description": "a reader failed: the snapshot is not built (no partial success)" }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Process liveness",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/meta": {
+      "get": {
+        "summary": "API name/version/time",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/runtime-control": {
+      "get": {
+        "summary": "Canonical runtime-control read model: per module desired/admission/operational/in-flight/resources/duration, the open Stop operation and snapshot metadata, last Start progress, maintenance fence and quiesce, external database holders, explicit attention findings, and the control-plane status reported separately",
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/runtime-control/modules": {
+      "get": {
+        "summary": "Runtime-control modules only, with the summary counters",
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/runtime-control/modules/{key}": {
+      "get": {
+        "summary": "One runtime-control module",
+        "responses": { "200": { "description": "ok" }, "404": { "description": "unknown module" } }
+      }
+    },
+    "/runtime-control/stop": {
+      "post": {
+        "summary": "Stop SCOPE: atomically snapshot the ON modules and turn them OFF, then observe the drain in the background. Idempotent. Progress is GET /runtime-control.",
+        "responses": { "202": { "description": "accepted" } }
+      }
+    },
+    "/runtime-control/start": {
+      "post": {
+        "summary": "Start SCOPE: restore only the modules that were ON before the Stop (operator changes since the Stop win), in one transaction",
+        "responses": { "200": { "description": "started" }, "409": { "description": "no Stop snapshot is open" } }
+      }
+    },
+    "/runtime-control/control-plane": {
+      "get": {
+        "summary": "Status of the always-available control plane (API / Web / MCP); never stoppable, does not touch the database",
+        "responses": { "200": { "description": "ok" } }
+      }
+    },
+    "/maintenance": {
+      "get": {
+        "summary": "Database maintenance status: the fence and the current or last backup operation (state kept outside PostgreSQL)",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/maintenance/restore": {
+      "post": {
+        "summary": "Restore the whole database from a backup. Body: name, confirmName (same value) and acknowledgeDataLoss: true. Answers 202; progress in GET /maintenance. Every change after the backup is lost.",
+        "responses": {
+          "202": {
+            "description": "started"
+          },
+          "400": {
+            "description": "missing confirmation or acknowledgement"
+          },
+          "409": {
+            "description": "another maintenance operation holds the fence"
+          },
+          "422": {
+            "description": "backup unknown, damaged, or from a newer schema"
+          }
+        }
+      }
+    },
+    "/maintenance/recover": {
+      "post": {
+        "summary": "Settle a restore whose process died: put the previous database back (or remove the leftover of a completed one) and lift the fence",
+        "responses": {
+          "200": {
+            "description": "settled or nothing to do"
+          },
+          "409": {
+            "description": "the restore is still running or cannot be settled"
+          }
+        }
+      }
+    },
+    "/maintenance/settings": {
+      "patch": {
+        "summary": "Backup configuration: autoEnabled, dailyTime (HH:MM on the server clock), retentionDays (1-365)",
+        "responses": {
+          "200": {
+            "description": "stored"
+          },
+          "400": {
+            "description": "invalid value"
+          },
+          "423": {
+            "description": "maintenance in progress"
+          }
+        }
+      }
+    },
+    "/system/settings": {
+      "get": {
+        "summary": "System settings: logging policy and onboarding observability (no timezone: server/container time is authoritative)",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change the onboarding observability block (the only writable system setting)",
+        "responses": {
+          "200": {
+            "description": "stored"
+          },
+          "400": {
+            "description": "invalid or missing onboardingObservability block"
+          },
+          "423": {
+            "description": "maintenance in progress"
+          }
+        }
+      }
+    },
+    "/retrieval-retry/settings": {
+      "get": {
+        "summary": "The retrieval retry policy read from runtime_settings: posting backoff steps, maximum interval, attempts, horizon, executor limits, fairness/budget controls, expired/mismatch actions and maintenance recheck intervals",
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "500": {
+            "description": "a stored value is invalid (named by key)"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change one or more retrieval retry settings; the same parser the worker uses validates the merged policy and names the offending key",
+        "responses": {
+          "200": {
+            "description": "stored"
+          },
+          "400": {
+            "description": "invalid value or unknown setting"
+          },
+          "423": {
+            "description": "maintenance in progress"
+          }
+        }
+      }
+    },
+    "/retrieval-retry/summary": {
+      "get": {
+        "summary": "Counters of the Pipeline operational views (rate_limited, unverifiable, mismatch, expired, retryExhausted), due work, next posting retry and the configured expired/mismatch actions",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/retrieval-retry/items": {
+      "get": {
+        "summary": "Rows of one operational view (view=rate_limited|unverifiable|mismatch|expired), with limit/offset; each row says whether Delete is allowed (deletable)",
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "unknown view or bad paging"
+          }
+        }
+      }
+    },
+    "/retrieval-retry/retry-now": {
+      "post": {
+        "summary": "Schedule an immediate attempt for the given postings (pending or unverifiable only); each posting remains independently scheduled and lease-fenced",
+        "responses": {
+          "200": {
+            "description": "requeued and skipped ids"
+          },
+          "400": {
+            "description": "bad postingIds"
+          },
+          "423": {
+            "description": "maintenance in progress"
+          }
+        }
+      }
+    },
+    "/retrieval-retry/delete": {
+      "post": {
+        "summary": "Delete queued postings; the body must carry confirmCount equal to the number of postingIds. Protected history (applications, identity conflicts) and postings outside the retrieval queue are refused per id",
+        "responses": {
+          "200": {
+            "description": "deleted and refused ids"
+          },
+          "400": {
+            "description": "bad postingIds or confirmCount mismatch"
+          },
+          "423": {
+            "description": "maintenance in progress"
+          }
+        }
+      }
+    },
+    "/maintenance/backups": {
+      "get": {
+        "summary": "Backup catalog from the backup directory (an entry is valid only when the artifact matches its manifest)",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      },
+      "post": {
+        "summary": "Start a manual backup; answers 202 at once, progress is read from GET /maintenance",
+        "responses": {
+          "202": {
+            "description": "started"
+          },
+          "409": {
+            "description": "another maintenance operation holds the fence"
+          }
+        }
+      }
+    },
+    "/schedulers": {
+      "get": {
+        "summary": "All schedulers: configuration + last-observed-execution",
+        "description": "Each entry carries occurrence.latest (the most recent scheduler_occurrences row) including failureClass: one of auth_invalid_grant, auth_missing_credentials, auth_malformed_credentials, auth_invalid_client, auth_other, network, network_dns, timeout, provider_rate_limited, provider_unavailable, provider_error, local_dependency, internal_error, unknown, or null when the run did not fail or reported no class. See CONTRACT.md.",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/schedulers/{name}": {
+      "get": {
+        "summary": "One scheduler by name",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gmail-intake",
+                "scan",
+                "rank",
+                "discovery"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "404": {
+            "description": "unknown scheduler"
+          }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "summary": "Aggregate source registry health: counts by provider, scan status and registry status (proposed | enabled | unsupported | disabled), promotable count and the last ATS Source Discovery run",
+        "responses": {
+          "200": {
+            "description": "ok | no_data | error"
+          }
+        }
+      }
+    },
+    "/sources/candidates": {
+      "get": {
+        "summary": "ATS Source Discovery candidates by registry status (read-only; promotion is an explicit command, not an HTTP write)",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "enabled",
+                "unsupported",
+                "disabled"
+              ],
+              "default": "proposed"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok | error"
+          },
+          "400": {
+            "description": "unknown registry status"
+          }
+        }
+      }
+    },
+    "/rank-runs": {
+      "get": {
+        "summary": "Aggregate scoring/rank-run signals",
+        "responses": {
+          "200": {
+            "description": "ok | no_data | error"
+          }
+        }
+      }
+    },
+    "/integrations/gmail/oauth/start": {
+      "post": {
+        "summary": "Begin the Gmail OAuth renewal",
+        "description": "Creates a single-use authorization request (state + PKCE kept server-side, 10 minute TTL) and returns the Google URL, whose redirect is always http://localhost (the installed-client loopback). Called by the dashboard's renewal modal through its same-origin proxy.",
+        "responses": {
+          "200": {
+            "description": "{status:'ok', data:{authorizationUrl, expiresInSeconds}}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "{status:'error', reason:'client_not_configured'} - this installation has no Google OAuth client in SecretStore",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "{status:'error', reason, detail}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/gmail/oauth/complete": {
+      "post": {
+        "summary": "Finish the Gmail OAuth renewal from the pasted address",
+        "description": "Body {address}: the full address the user copied after Google redirected to localhost. It is parsed here, never in the browser. Validates state (single use, expiry), exchanges the code, stores the token ONLY in SecretStore and verifies it with the intake's own authenticate(). The response never contains a token or the code.",
+        "responses": {
+          "200": {
+            "description": "{status:'ok', data:{ok, stored, verified, reason?, failureClass?, detail?}}; reason is one of consent_denied|state_invalid|state_expired|missing_code|invalid_callback|no_refresh_token|client_not_configured, failureClass one of the Gmail failure classes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "{status:'error', reason} - address is not a string or is too long",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/postings": {
+      "post": {
+        "summary": "Save one job opening an agent read on a career page (MCP scope_add_posting)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["company", "title"],
+                "properties": {
+                  "company": { "type": "string" },
+                  "title": { "type": "string" },
+                  "location": { "type": "string" },
+                  "description": { "type": "string" },
+                  "url": { "type": "string" },
+                  "task": { "type": "string" },
+                  "link": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "ok: outcome and posting id" },
+          "400": { "description": "missing or refused value" },
+          "404": { "description": "unknown link number" }
+        }
+      },
+      "get": {
+        "summary": "Canonical postings, paginated (Story #188)",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Comma list of pending, processed, expired",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Substring of title or company",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "description": "Exact company name (case-insensitive)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "description": "Exact source provider",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "recent (default) | company | title",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1-1000, default 50",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "default 0",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok {items,total,limit,offset} | no_data | error"
+          },
+          "400": {
+            "description": "error: invalid query parameter"
+          }
+        }
+      }
+    },
+    "/postings/summary": {
+      "get": {
+        "summary": "Posting counts by queue state and provider (Story #188)",
+        "responses": {
+          "200": {
+            "description": "ok | no_data | error"
+          }
+        }
+      }
+    },
+    "/pipeline/components": {
+      "get": {
+        "summary": "Operational view of the eight canonical pipeline components plus the scheduler heartbeat as Infrastructure (Story #198)",
+        "responses": {
+          "200": {
+            "description": "ok | error"
+          }
+        }
+      }
+    },
+    "/onboarding/observability/summary": {
+      "get": {
+        "summary": "Historical onboarding totals over [from,to) from the persisted metric history: per-group dequeued/busy seconds, errors, retrieval attempts, ratios (null + reason when unavailable) and positional coverage (observed | gap | not_retained | no_matching_rows).",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, exclusive; at most 366 days after from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": false,
+            "description": "native (default) | hour (fixed UTC hours) | day (server local day, DST aware); never upsamples",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "invalid from/to/granularity/metric/group/lane/status/severity/limit/cursor or an unbounded request"
+          }
+        }
+      }
+    },
+    "/onboarding/observability/series": {
+      "get": {
+        "summary": "Bucketed historical series of one metric. Global metrics: dequeued, busy_seconds, postings_executed, paced_yields, errors, retrieval_attempts, retrieval_verified, slot_utilization, error_rate; with lane: results, errors, busy_seconds. Each bucket carries windowSeconds, observedSeconds and its coverage segments.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, exclusive; at most 366 days after from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": false,
+            "description": "native (default) | hour (fixed UTC hours) | day (server local day, DST aware); never upsamples",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "description": "metric name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "description": "execution | discovery | maintenance (dequeued, busy_seconds, slot_utilization, error_rate only)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lane",
+            "in": "query",
+            "required": false,
+            "description": "provider lane; switches to the lane metrics",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "invalid from/to/granularity/metric/group/lane/status/severity/limit/cursor or an unbounded request"
+          }
+        }
+      }
+    },
+    "/onboarding/observability/lanes": {
+      "get": {
+        "summary": "Per-lane historical totals with units and per-lane coverage (lane_not_itemized gaps keep their reason). Keyset paged by lane name.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, exclusive; at most 366 days after from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lane",
+            "in": "query",
+            "required": false,
+            "description": "exact lane",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "family",
+            "in": "query",
+            "required": false,
+            "description": "provider family",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "opaque, from nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1..100, default 25",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "invalid from/to/granularity/metric/group/lane/status/severity/limit/cursor or an unbounded request"
+          }
+        }
+      }
+    },
+    "/onboarding/observability/alerts": {
+      "get": {
+        "summary": "Current alert state (separate field) plus the alert state TRANSITIONS inside [from,to), newest first, keyset paged.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "UTC ISO instant, exclusive; at most 366 days after from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "ok | firing | unavailable",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "critical | warning",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "opaque, from nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1..100, default 25",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          },
+          "400": {
+            "description": "invalid from/to/granularity/metric/group/lane/status/severity/limit/cursor or an unbounded request"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_data",
+              "error"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  }
+}

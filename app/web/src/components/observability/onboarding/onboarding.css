@@ -1,0 +1,14 @@
+/* Task #736 (Story #719): BODY panel look for Observability > Onboarding (dark SCOPE tokens, restrained red frame).
+   The shared chrome (topbar, sidebar, circuit background) is owned by components/app-chrome and is NOT touched here. */
+.onb-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted, #9aa0aa); }
+.onb-tab { border: 1px solid transparent; border-bottom: 2px solid transparent; padding: 0.4rem 0.9rem; font-size: 0.8rem; color: var(--muted, #9aa0aa); }
+.onb-tab:hover { color: var(--landing, #f2f3f5); }
+.onb-tab[aria-selected="true"] { color: var(--landing, #f2f3f5); border-color: rgba(220, 10, 45, 0.55); border-bottom-color: var(--color-brand); background: rgba(220, 10, 45, 0.1); border-radius: 6px 6px 0 0; }
+.onb-tab:focus-visible, .onb-focus:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.onb-bar { fill: var(--color-brand); }
+.onb-bar-zero { fill: var(--faint); }
+.onb-gap { fill: url(#onb-hatch); stroke: rgba(154, 160, 170, 0.5); stroke-width: 0.5; }
+.onb-seg-observed { background: var(--color-brand); }
+.onb-seg-gap { background: repeating-linear-gradient(45deg, var(--control-border-hover) 0 4px, var(--surface-hover) 4px 8px); }
+.onb-seg-not_retained { background: var(--attention-border); }
+.onb-seg-no_matching_rows { background: var(--unknown-border); }

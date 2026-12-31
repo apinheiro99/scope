@@ -1,0 +1,2134 @@
+{
+  "$schema": "adapter-manifest.v1",
+  "extracted_at": "2026-09-02T00:08:03.976Z",
+  "extracted_from": "PostgreSQL tables adapter_families/adapter_recipes — REP-0031 Story #4 Task #19",
+  "counts": {
+    "adapter_families": 3,
+    "adapter_recipes": 45
+  },
+  "adapter_families": [
+    {
+      "id": 1,
+      "name": "json_api",
+      "description": "Single JSON endpoint listing; jobs at a fixed array path, fields mapped by JSON path.",
+      "requires_browser": false,
+      "recipe_schema_version": 1,
+      "created_at": "2026-08-24T05:55:33.992Z"
+    },
+    {
+      "id": 2,
+      "name": "rss_feed",
+      "description": "Single public RSS/XML feed; jobs are <item> blocks, fields via tag extraction, optional title-splitting.",
+      "requires_browser": false,
+      "recipe_schema_version": 1,
+      "created_at": "2026-08-24T08:22:04.583Z"
+    },
+    {
+      "id": 3,
+      "name": "html_listing",
+      "description": "Server-rendered HTML job-listing pages parsed via block-splitting + regex field extraction, with optional page-number pagination.",
+      "requires_browser": false,
+      "recipe_schema_version": 1,
+      "created_at": "2026-08-24T11:43:02.498Z"
+    }
+  ],
+  "adapter_recipes": [
+    {
+      "id": 1,
+      "family_id": 1,
+      "name": "greenhouse-pilot",
+      "config": {
+        "allowedHosts": [
+          "boards-api.greenhouse.io",
+          "boards.greenhouse.io",
+          "job-boards.greenhouse.io",
+          "job-boards.eu.greenhouse.io"
+        ],
+        "urlPattern": {
+          "regex": "(?:job-)?boards(?:\\.eu)?\\.greenhouse\\.io/([^/?#]+)",
+          "template": "https://boards-api.greenhouse.io/v1/boards/{1}/jobs"
+        },
+        "arrayPath": "jobs",
+        "fields": {
+          "title": "title",
+          "url": "absolute_url",
+          "location": "location.name",
+          "postedAt": "first_published"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T05:55:33.992Z",
+      "updated_at": "2026-08-24T05:55:33.992Z"
+    },
+    {
+      "id": 2,
+      "family_id": 1,
+      "name": "lever-pilot",
+      "config": {
+        "allowedHosts": [
+          "api.lever.co",
+          "api.eu.lever.co"
+        ],
+        "urlPattern": {
+          "regex": "^https://jobs\\.((?:eu\\.)?lever\\.co)/([^/]+)",
+          "template": "https://api.{1}/v0/postings/{2}"
+        },
+        "arrayPath": "",
+        "fields": {
+          "title": "text",
+          "url": "hostedUrl",
+          "location": "categories.location"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T05:55:33.992Z",
+      "updated_at": "2026-08-24T05:55:33.992Z"
+    },
+    {
+      "id": 3,
+      "family_id": 1,
+      "name": "recruitee-pilot",
+      "config": {
+        "hostPattern": "^[a-z0-9][a-z0-9-]*\\.recruitee\\.com$",
+        "urlPattern": {
+          "regex": "^https://([a-z0-9][a-z0-9-]*\\.recruitee\\.com)",
+          "template": "https://{1}/api/offers/"
+        },
+        "arrayPath": "offers",
+        "requireUrl": false,
+        "urlFallbackChain": [
+          "careers_url",
+          "url"
+        ],
+        "urlHttpsOnly": true,
+        "locationFallbackParts": [
+          {
+            "path": "city"
+          },
+          {
+            "path": "country"
+          },
+          {
+            "path": "remote",
+            "literal": "Remote"
+          }
+        ],
+        "fields": {
+          "title": "title",
+          "url": "careers_url",
+          "location": "location"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T06:33:50.643Z",
+      "updated_at": "2026-08-24T06:33:50.643Z"
+    },
+    {
+      "id": 4,
+      "family_id": 1,
+      "name": "breezy-pilot",
+      "config": {
+        "hostPattern": "^[a-z0-9][a-z0-9-]*\\.breezy\\.hr$",
+        "urlPattern": {
+          "regex": "^https://([a-z0-9][a-z0-9-]*\\.breezy\\.hr)",
+          "template": "https://{1}/json"
+        },
+        "applyUrlPatternToApi": true,
+        "arrayPath": "",
+        "urlHttpsOnly": true,
+        "locationFallbackParts": [
+          {
+            "path": "location.city"
+          },
+          {
+            "path": "location.state"
+          },
+          {
+            "path": "location.country.name"
+          }
+        ],
+        "remoteAppend": {
+          "flagPath": "location.is_remote",
+          "literal": "Remote",
+          "skipIfRegex": "remote"
+        },
+        "fields": {
+          "title": "name",
+          "url": "url",
+          "location": "location.name",
+          "postedAt": "published_date"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T06:53:53.239Z",
+      "updated_at": "2026-08-24T06:53:53.239Z"
+    },
+    {
+      "id": 5,
+      "family_id": 1,
+      "name": "jobicy-pilot",
+      "config": {
+        "fixedUrl": "https://jobicy.com/api/v2/remote-jobs?count=50",
+        "allowedHosts": [
+          "jobicy.com"
+        ],
+        "arrayPath": "jobs",
+        "titleRequired": true,
+        "urlAllowedHosts": [
+          "jobicy.com",
+          "www.jobicy.com"
+        ],
+        "fields": {
+          "title": "jobTitle",
+          "url": "url",
+          "location": "jobGeo",
+          "postedAt": "pubDate",
+          "company": "companyName"
+        },
+        "companyDefault": "Jobicy"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T07:06:03.937Z",
+      "updated_at": "2026-08-24T07:06:03.937Z"
+    },
+    {
+      "id": 6,
+      "family_id": 1,
+      "name": "remotive-pilot",
+      "config": {
+        "fixedUrl": "https://remotive.com/api/remote-jobs",
+        "urlRequireAbsolute": true,
+        "allowedHosts": [
+          "remotive.com"
+        ],
+        "arrayPath": "jobs",
+        "titleRequired": true,
+        "requireArrayShape": true,
+        "errorPrefix": "remotive",
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "location": "candidate_required_location",
+          "company": "company_name"
+        },
+        "companyDefault": "Remotive"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T07:14:56.594Z",
+      "updated_at": "2026-08-24T07:14:56.594Z"
+    },
+    {
+      "id": 7,
+      "family_id": 1,
+      "name": "remoteok-pilot",
+      "config": {
+        "fixedUrl": "https://remoteok.com/api",
+        "allowedHosts": [
+          "remoteok.com"
+        ],
+        "urlRequireAbsolute": true,
+        "titleRequired": true,
+        "requireArrayShape": true,
+        "errorPrefix": "remoteok",
+        "fields": {
+          "title": "position",
+          "url": "url",
+          "location": "location",
+          "company": "company"
+        },
+        "companyDefault": "RemoteOK"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T07:33:25.456Z",
+      "updated_at": "2026-08-24T07:33:25.456Z"
+    },
+    {
+      "id": 8,
+      "family_id": 1,
+      "name": "workingnomads-pilot",
+      "config": {
+        "fixedUrl": "https://www.workingnomads.com/api/exposed_jobs/",
+        "allowedHosts": [
+          "www.workingnomads.com"
+        ],
+        "urlRequireAbsolute": true,
+        "titleRequired": true,
+        "requireArrayShape": true,
+        "errorPrefix": "workingnomads",
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "location": "location",
+          "company": "company_name"
+        },
+        "companyDefault": "Working Nomads"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T07:33:25.456Z",
+      "updated_at": "2026-08-24T07:33:25.456Z"
+    },
+    {
+      "id": 9,
+      "family_id": 1,
+      "name": "arbeitnow-pilot",
+      "config": {
+        "fixedUrl": "https://www.arbeitnow.com/api/job-board-api",
+        "allowedHosts": [
+          "www.arbeitnow.com"
+        ],
+        "arrayPath": "data",
+        "requireArrayShape": true,
+        "errorPrefix": "arbeitnow",
+        "titleRequired": true,
+        "urlAllowedHosts": [
+          "www.arbeitnow.com"
+        ],
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "company": "company_name",
+          "location": "location",
+          "postedAt": "created_at"
+        },
+        "companyDefault": "Arbeitnow",
+        "remoteAppend": {
+          "flagPath": "remote",
+          "literal": "Remote"
+        },
+        "postedAtSecondsToMs": true,
+        "pagination": {
+          "pageParam": "page",
+          "perPage": 100,
+          "maxPagesDefault": 3,
+          "maxPagesCap": 50,
+          "maxPagesField": "max_pages"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T07:49:33.401Z",
+      "updated_at": "2026-08-24T07:49:33.401Z"
+    },
+    {
+      "id": 10,
+      "family_id": 1,
+      "name": "getonbrd-pilot",
+      "config": {
+        "fixedUrl": "https://www.getonbrd.com/api/v0/categories/programming/jobs",
+        "allowedHosts": [
+          "www.getonbrd.com"
+        ],
+        "arrayPath": "data",
+        "requireArrayShape": true,
+        "errorPrefix": "getonbrd",
+        "titleRequired": true,
+        "urlFallbackChain": [
+          "links.public_url"
+        ],
+        "urlAllowedHosts": [
+          "www.getonbrd.com"
+        ],
+        "fields": {
+          "title": "attributes.title",
+          "url": "links.public_url",
+          "company": "attributes.company.data.attributes.name",
+          "location": "attributes.countries",
+          "postedAt": "attributes.published_at"
+        },
+        "postedAtSecondsToMs": true,
+        "companyDefault": "Get on Board",
+        "locationRemoteOverride": {
+          "flagPath": "attributes.remote",
+          "literal": "Remote"
+        },
+        "pagination": {
+          "pageParam": "page",
+          "perPageParam": "per_page",
+          "perPage": 100,
+          "extraParams": {
+            "expand[]": "company"
+          },
+          "maxPagesDefault": 3,
+          "maxPagesCap": 50,
+          "maxPagesField": "max_pages"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T07:49:33.401Z",
+      "updated_at": "2026-08-24T07:49:33.401Z"
+    },
+    {
+      "id": 11,
+      "family_id": 1,
+      "name": "echojobs-pilot",
+      "config": {
+        "fixedUrl": "https://echojobs.io/api/jobs",
+        "allowedHosts": [
+          "echojobs.io"
+        ],
+        "arrayPath": "jobs",
+        "requireArrayShape": true,
+        "errorPrefix": "echojobs",
+        "titleRequired": true,
+        "urlHttpsOnly": true,
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "company": "company_name",
+          "location": "locations",
+          "postedAt": "posted_at"
+        },
+        "companyDefault": "EchoJobs",
+        "locationValueMarker": {
+          "fieldPath": "remote_type",
+          "cases": [
+            {
+              "equals": "hybrid",
+              "mode": "append",
+              "literal": "Hybrid",
+              "separator": " · ",
+              "skipIfRegex": "\\bhybrid\\b"
+            },
+            {
+              "equals": "remote",
+              "mode": "replaceIfEmpty",
+              "literal": "Remote"
+            }
+          ]
+        },
+        "pagination": {
+          "pageParam": "page",
+          "perPage": 100,
+          "perPageParam": "per_page",
+          "maxPagesDefault": 3,
+          "maxPagesCap": 50,
+          "maxPagesField": "max_pages"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T08:01:29.837Z",
+      "updated_at": "2026-08-24T08:01:29.837Z"
+    },
+    {
+      "id": 12,
+      "family_id": 1,
+      "name": "solidjobs-pilot",
+      "config": {
+        "errorPrefix": "solidjobs",
+        "directUrlField": "careers_url",
+        "allowedHosts": [
+          "solid.jobs"
+        ],
+        "arrayPath": "jobs",
+        "requireArrayShape": true,
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "location": "locations",
+          "company": "company"
+        },
+        "locationArraySeparator": ", "
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T08:10:06.369Z",
+      "updated_at": "2026-08-24T08:10:06.369Z"
+    },
+    {
+      "id": 13,
+      "family_id": 2,
+      "name": "jobspresso-pilot",
+      "config": {
+        "feedUrl": "https://jobspresso.co/?feed=job_feed",
+        "trustedHost": "jobspresso.co",
+        "errorPrefix": "jobspresso",
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "postedAt": "pubDate",
+          "location": "job_listing:location"
+        },
+        "companyTag": "job_listing:company"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T08:22:17.395Z",
+      "updated_at": "2026-08-24T08:22:17.395Z"
+    },
+    {
+      "id": 14,
+      "family_id": 2,
+      "name": "nodesk-pilot",
+      "config": {
+        "feedUrl": "https://nodesk.co/remote-jobs/index.xml",
+        "trustedHost": "nodesk.co",
+        "errorPrefix": "nodesk",
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "postedAt": "pubDate"
+        },
+        "titleSplit": {
+          "pattern": "at"
+        },
+        "companyDefault": "NoDesk"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T08:36:07.484Z",
+      "updated_at": "2026-08-24T08:36:07.484Z"
+    },
+    {
+      "id": 15,
+      "family_id": 2,
+      "name": "weworkremotely-pilot",
+      "config": {
+        "feedUrl": "https://weworkremotely.com/remote-jobs.rss",
+        "trustedHost": "weworkremotely.com",
+        "errorPrefix": "weworkremotely",
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "postedAt": "pubDate",
+          "location": [
+            "region",
+            "category"
+          ]
+        },
+        "titleSplit": {
+          "pattern": "colon"
+        },
+        "companyDefault": "We Work Remotely"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T08:36:07.484Z",
+      "updated_at": "2026-08-24T08:36:07.484Z"
+    },
+    {
+      "id": 16,
+      "family_id": 2,
+      "name": "larajobs-pilot",
+      "config": {
+        "feedUrl": "https://larajobs.com/feed",
+        "trustedHost": "larajobs.com",
+        "errorPrefix": "larajobs",
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "postedAt": "pubDate",
+          "location": "job:location"
+        },
+        "companyTag": [
+          "job:company",
+          "dc:creator"
+        ],
+        "companyDefault": "LaraJobs"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T08:43:45.020Z",
+      "updated_at": "2026-08-24T08:43:45.020Z"
+    },
+    {
+      "id": 17,
+      "family_id": 1,
+      "name": "joinup-pilot",
+      "config": {
+        "fixedUrl": "https://joinup.ch/browse/jobs",
+        "allowedHosts": [
+          "joinup.ch"
+        ],
+        "htmlEmbeddedJson": {
+          "pattern": "<script id=\"__NEXT_DATA__\"[^>]*>([\\s\\S]*?)</script>",
+          "label": "__NEXT_DATA__"
+        },
+        "arrayPath": "props.pageProps.serverState.initialResults.jobs.results.0.hits",
+        "requireArrayShape": false,
+        "requireUrl": true,
+        "titleRequired": true,
+        "fields": {
+          "title": "title",
+          "url": "slug",
+          "urlTemplate": "https://joinup.ch/job/{value}",
+          "company": "startup",
+          "location": "location",
+          "postedAt": "created"
+        },
+        "titleFallbackChain": [
+          "title",
+          "headline"
+        ],
+        "locationObjectFields": [
+          "name",
+          "city"
+        ],
+        "postedAtAutoScale": true,
+        "errorPrefix": "joinup"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T09:01:42.346Z",
+      "updated_at": "2026-08-24T09:01:42.346Z"
+    },
+    {
+      "id": 18,
+      "family_id": 2,
+      "name": "higheredjobs-pilot",
+      "config": {
+        "feedUrlTemplate": "https://www.higheredjobs.com/rss/categoryFeed.cfm?catID={value}",
+        "feedUrlField": "cat_id",
+        "feedUrlDefault": 68,
+        "trustedHost": "www.higheredjobs.com",
+        "errorPrefix": "higheredjobs",
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "postedAt": "pubDate"
+        },
+        "descriptionSplit": {
+          "tag": "description",
+          "mode": "parenSuffix"
+        },
+        "companyDefault": "HigherEdJobs"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T09:12:24.120Z",
+      "updated_at": "2026-08-24T09:12:24.120Z"
+    },
+    {
+      "id": 19,
+      "family_id": 2,
+      "name": "teamtailor-pilot",
+      "config": {
+        "feedUrlFromEntryHost": "/jobs.rss",
+        "hostPattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.teamtailor\\.com$",
+        "explicitProviderId": "teamtailor",
+        "errorPrefix": "teamtailor",
+        "urlHostUnrestricted": true,
+        "fields": {
+          "url": "link",
+          "title": "title",
+          "postedAt": "pubDate"
+        },
+        "locationCityCountry": {
+          "cityTag": "tt:city",
+          "countryTag": "tt:country",
+          "remoteTag": "remoteStatus",
+          "remoteValues": [
+            "fully",
+            "temporary"
+          ],
+          "remoteLiteral": "Remote"
+        },
+        "companyDefault": "Teamtailor"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T09:21:02.357Z",
+      "updated_at": "2026-08-24T09:21:02.357Z"
+    },
+    {
+      "id": 20,
+      "family_id": 1,
+      "name": "join-pilot",
+      "config": {
+        "urlPattern": {
+          "regex": "^https://join\\.com/companies/([^/?#]+)",
+          "template": "https://join.com/companies/{1}"
+        },
+        "allowedHosts": [
+          "join.com"
+        ],
+        "errorPrefix": "join",
+        "htmlEmbeddedJson": {
+          "pattern": "<script[^>]+__NEXT_DATA__[^>]*>([\\s\\S]*?)</script>",
+          "label": "__NEXT_DATA__"
+        },
+        "arrayPath": "props.pageProps.initialState.jobs.items",
+        "requireArrayShape": true,
+        "requireUrl": true,
+        "fields": {
+          "title": "title",
+          "url": "idParam",
+          "urlTemplate": "https://join.com/companies/{root}/jobs/{value}",
+          "urlTemplateRootField": "props.pageProps.initialState.company.domain",
+          "location": "city.cityName"
+        },
+        "pagination": {
+          "strategy": "knownTotal",
+          "pageParam": "page",
+          "startPage": 1,
+          "omitParamOnFirstPage": true,
+          "pageCountPath": "props.pageProps.initialState.jobs.pagination.pageCount",
+          "maxPagesDefault": 50,
+          "maxPagesCap": 200,
+          "maxPagesField": "max_pages"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T09:43:55.905Z",
+      "updated_at": "2026-08-24T09:43:55.905Z"
+    },
+    {
+      "id": 21,
+      "family_id": 1,
+      "name": "bamboohr-pilot",
+      "config": {
+        "hostPattern": "^[a-z0-9][a-z0-9-]*\\.bamboohr\\.com$",
+        "urlPattern": {
+          "regex": "^https://([a-z0-9][a-z0-9-]*\\.bamboohr\\.com)",
+          "template": "https://{1}/careers/list"
+        },
+        "applyUrlPatternToApi": true,
+        "arrayPath": "result",
+        "errorPrefix": "bamboohr",
+        "titleRequired": true,
+        "fields": {
+          "title": "jobOpeningName",
+          "url": "id",
+          "urlTemplate": "https://{root}/careers/{value}",
+          "location": "location.__unset"
+        },
+        "locationFallbackParts": [
+          {
+            "path": "location.city"
+          },
+          {
+            "path": "location.state"
+          }
+        ],
+        "remoteAppend": {
+          "flagPath": "isRemote",
+          "literal": "Remote",
+          "skipIfRegex": "remote"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24 10:00:20",
+      "updated_at": "2026-08-24 10:00:20"
+    },
+    {
+      "id": 22,
+      "family_id": 1,
+      "name": "pinpoint-pilot",
+      "config": {
+        "hostPattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.pinpointhq\\.com$",
+        "urlPattern": {
+          "regex": "^https://([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.pinpointhq\\.com)",
+          "template": "https://{1}/postings.json"
+        },
+        "arrayPath": "data",
+        "requireUrl": true,
+        "titleRequired": true,
+        "urlFallbackChain": [
+          "url"
+        ],
+        "urlHttpsOnly": true,
+        "locationFallbackParts": [
+          {
+            "path": "location.city"
+          },
+          {
+            "path": "location.province"
+          }
+        ],
+        "fields": {
+          "title": "title",
+          "location": "location.name"
+        },
+        "errorPrefix": "pinpoint"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T10:07:36.403Z",
+      "updated_at": "2026-08-24T10:07:36.403Z"
+    },
+    {
+      "id": 23,
+      "family_id": 1,
+      "name": "himalayas-pilot",
+      "config": {
+        "fixedUrl": "https://himalayas.app/jobs/api?limit=50",
+        "allowedHosts": [
+          "himalayas.app"
+        ],
+        "arrayPath": "jobs",
+        "requireArrayShape": true,
+        "errorPrefix": "himalayas",
+        "urlFallbackChain": [
+          "applicationLink",
+          "guid"
+        ],
+        "urlHttpsOnly": true,
+        "urlHostPattern": "^(?:[a-z0-9-]+\\.)?himalayas\\.app$",
+        "titleRequired": true,
+        "postedAtAutoScale": true,
+        "fields": {
+          "title": "title",
+          "url": "applicationLink",
+          "company": "companyName",
+          "location": "locationRestrictions",
+          "postedAt": "pubDate"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T10:18:16.562Z",
+      "updated_at": "2026-08-24T10:18:16.562Z"
+    },
+    {
+      "id": 24,
+      "family_id": 1,
+      "name": "comeet-pilot",
+      "config": {
+        "allowedHosts": [
+          "www.comeet.co"
+        ],
+        "requiredPathPrefix": "/careers-api/",
+        "redactQueryParams": [
+          "token"
+        ],
+        "directUrlFields": [
+          "api",
+          "careers_url"
+        ],
+        "missingUrlMessage": "cannot derive API URL for {name} (set api: to the full careers-api positions URL)",
+        "arrayPath": "",
+        "requireUrl": true,
+        "titleRequired": true,
+        "urlFallbackChain": [
+          "url_active_page",
+          "url_comeet_hosted_page"
+        ],
+        "urlHttpsOnly": true,
+        "remoteAppend": {
+          "flagPath": "location.is_remote",
+          "literal": "Remote",
+          "skipIfRegex": "remote"
+        },
+        "fields": {
+          "title": "name",
+          "url": "url_active_page",
+          "location": "location.name",
+          "postedAt": "time_updated"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T10:25:47.948Z",
+      "updated_at": "2026-08-24T10:25:47.948Z"
+    },
+    {
+      "id": 25,
+      "family_id": 1,
+      "name": "4dayweek-pilot",
+      "config": {
+        "fixedUrl": "https://4dayweek.io/api/jobs",
+        "allowedHosts": [
+          "4dayweek.io"
+        ],
+        "arrayPath": "jobs",
+        "requireArrayShape": true,
+        "errorPrefix": "4dayweek",
+        "titleRequired": true,
+        "dropIf": {
+          "path": "is_expired",
+          "equals": true
+        },
+        "fields": {
+          "title": "title",
+          "url": "slug",
+          "urlTemplate": "https://4dayweek.io/job/{value}",
+          "urlTemplateValuePattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+          "location": "location",
+          "postedAt": "posted"
+        },
+        "postedAtSecondsToMs": true,
+        "postedAtNumericOnly": true,
+        "locationFallbackParts": [
+          {
+            "path": "locations.0.city"
+          },
+          {
+            "path": "locations.0.country"
+          }
+        ],
+        "companyFallbackChain": [
+          "company_name",
+          "company.name"
+        ],
+        "companyDefault": "4 Day Week",
+        "remoteAppend": {
+          "flagPaths": [
+            "work_arrangement",
+            "locations.0.work_arrangement"
+          ],
+          "flagEquals": "remote",
+          "literal": "Remote"
+        },
+        "pagination": {
+          "perPage": 25,
+          "maxPagesDefault": 3,
+          "maxPagesCap": 50,
+          "maxPagesField": "max_pages"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T10:39:27.614Z",
+      "updated_at": "2026-08-24T10:39:27.614Z"
+    },
+    {
+      "id": 26,
+      "family_id": 1,
+      "name": "tencent-pilot",
+      "config": {
+        "errorPrefix": "tencent",
+        "allowedHosts": [
+          "careers.tencent.com"
+        ],
+        "fixedUrl": "https://careers.tencent.com/tencentcareer/api/post/Query",
+        "arrayPath": "Data.Posts",
+        "requireArrayShape": false,
+        "fields": {
+          "title": "RecruitPostName",
+          "postedAt": "LastUpdateTime",
+          "location": "__none__"
+        },
+        "titleRequired": true,
+        "urlFallbackChain": [
+          "PostURL",
+          {
+            "template": "https://careers.tencent.com/jobdesc.html?postId={value}",
+            "path": "PostId"
+          }
+        ],
+        "companyDefault": "腾讯",
+        "locationFallbackParts": [
+          {
+            "path": "CountryName"
+          },
+          {
+            "path": "LocationName"
+          }
+        ],
+        "locationPartsSeparator": "-",
+        "descriptionJoin": [
+          {
+            "path": "BGName",
+            "prefix": "BG: "
+          },
+          {
+            "path": "CategoryName",
+            "prefix": "类别: "
+          },
+          {
+            "path": "RequireWorkYearsName",
+            "prefix": "经验: "
+          },
+          {
+            "path": "Responsibility",
+            "raw": true
+          }
+        ],
+        "postedAtCnDate": true,
+        "pagination": {
+          "strategy": "keywordPaged",
+          "keywordsField": "keywords",
+          "defaultKeywords": [
+            ""
+          ],
+          "keywordParam": "keyword",
+          "pageParam": "pageIndex",
+          "perPageParam": "pageSize",
+          "perPage": 100,
+          "timestampParam": "timestamp",
+          "extraParams": {
+            "language": "zh-cn"
+          },
+          "totalPath": "Data.Count",
+          "interPageDelayMs": 250,
+          "partialFailureTolerance": true,
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 20,
+          "maxPagesCap": 9999
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T10:47:59.015Z",
+      "updated_at": "2026-08-24T10:47:59.015Z"
+    },
+    {
+      "id": 27,
+      "family_id": 1,
+      "name": "meituan-pilot",
+      "config": {
+        "errorPrefix": "meituan",
+        "allowedHosts": [
+          "zhaopin.meituan.com"
+        ],
+        "fixedUrl": "https://zhaopin.meituan.com/api/official/job/getJobList",
+        "arrayPath": "data.list",
+        "requireArrayShape": false,
+        "fields": {
+          "title": "name",
+          "postedAt": [
+            "refreshTime",
+            "firstPostTime"
+          ],
+          "location": "cityList"
+        },
+        "postedAtAutoScale": true,
+        "locationArrayNameField": "name",
+        "locationArraySeparator": "/",
+        "titleRequired": true,
+        "urlFallbackChain": [
+          {
+            "template": "https://zhaopin.meituan.com/web/position/detail?jobUnionId={value}",
+            "path": "jobUnionId"
+          }
+        ],
+        "companyDefault": "美团",
+        "descriptionJoin": [
+          {
+            "arrayNamesPath": "department",
+            "nameField": "name",
+            "separator": "/",
+            "prefix": "部门: "
+          },
+          {
+            "path": "jobFamily",
+            "prefix": "序列: "
+          },
+          {
+            "path": "workYear",
+            "prefix": "经验: "
+          },
+          {
+            "path": "jobDuty",
+            "raw": true
+          },
+          {
+            "path": "jobRequirement",
+            "raw": true
+          }
+        ],
+        "descriptionMaxLength": 4000,
+        "pagination": {
+          "strategy": "keywordPaged",
+          "keywordsField": "keywords",
+          "defaultKeywords": [
+            ""
+          ],
+          "method": "POST",
+          "bodyTemplate": {
+            "page": {
+              "pageNo": "{page}",
+              "pageSize": "{perPage}"
+            },
+            "keywords": "{keyword}",
+            "jobShareType": "1",
+            "jobType": [
+              {
+                "code": "3",
+                "subCode": []
+              }
+            ],
+            "cityList": [],
+            "department": [],
+            "jfJgList": [],
+            "typeCode": [],
+            "specialCode": []
+          },
+          "perPage": 100,
+          "totalPath": "data.page.totalCount",
+          "interPageDelayMs": 400,
+          "emptyRetries": 2,
+          "retryBackoffMs": 1500,
+          "partialFailureTolerance": true,
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 30,
+          "maxPagesCap": 9999
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T10:53:49.879Z",
+      "updated_at": "2026-08-24T10:53:49.879Z"
+    },
+    {
+      "id": 28,
+      "family_id": 1,
+      "name": "alibaba-pilot",
+      "config": {
+        "errorPrefix": "alibaba",
+        "allowedHosts": [
+          "talent.alibaba.com"
+        ],
+        "fixedUrl": "https://talent.alibaba.com/position/search",
+        "arrayPath": "content.datas",
+        "requireArrayShape": false,
+        "fields": {
+          "title": "name",
+          "postedAt": [
+            "publishTime",
+            "modifyTime"
+          ],
+          "location": "workLocations"
+        },
+        "locationArraySeparator": "/",
+        "titleRequired": true,
+        "urlFallbackChain": [
+          {
+            "template": "https://talent.alibaba.com/off-campus/position-detail?positionId={value}",
+            "path": "id"
+          }
+        ],
+        "companyDefault": "阿里巴巴",
+        "descriptionJoin": [
+          {
+            "arrayNamesPath": "categories",
+            "separator": "/",
+            "prefix": "类别: "
+          },
+          {
+            "experienceRange": true,
+            "path": "experience",
+            "unitSuffix": "年",
+            "rangeJoiner": "-",
+            "openSuffix": "年以上",
+            "underSuffix": "年以下",
+            "prefix": "经验: "
+          },
+          {
+            "path": "description",
+            "raw": true
+          },
+          {
+            "path": "requirement",
+            "raw": true
+          }
+        ],
+        "descriptionMaxLength": 4000,
+        "pagination": {
+          "strategy": "keywordPaged",
+          "keywordsField": "keywords",
+          "defaultKeywords": [
+            ""
+          ],
+          "method": "POST",
+          "bodyTemplate": {
+            "channel": "group_official_site",
+            "language": "zh",
+            "batchId": "",
+            "categories": "",
+            "deptCodes": [],
+            "key": "{keyword}",
+            "pageIndex": "{page}",
+            "pageSize": "{perPage}",
+            "regions": "",
+            "subCategories": ""
+          },
+          "perPage": 100,
+          "totalPath": "content.totalCount",
+          "csrfCookieHeader": {
+            "cookieName": "XSRF-TOKEN",
+            "headerName": "x-xsrf-token"
+          },
+          "inBandErrorField": "success",
+          "inBandErrorMessagePaths": [
+            "errorMsg",
+            "errorCode"
+          ],
+          "interPageDelayMs": 300,
+          "partialFailureTolerance": true,
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 50,
+          "maxPagesCap": 9999
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T11:01:20.872Z",
+      "updated_at": "2026-08-24T11:01:20.872Z"
+    },
+    {
+      "id": 29,
+      "family_id": 2,
+      "name": "cryptocurrencyjobs-pilot",
+      "config": {
+        "feedUrl": "https://cryptocurrencyjobs.co/index.xml",
+        "trustedHost": "cryptocurrencyjobs.co",
+        "errorPrefix": "cryptocurrencyjobs",
+        "fields": {
+          "url": [
+            "link",
+            "guid"
+          ],
+          "title": "title",
+          "postedAt": "pubDate"
+        },
+        "titleSplit": {
+          "pattern": "at"
+        },
+        "companyDefault": "",
+        "locationLiteral": "Remote",
+        "descriptionField": "description",
+        "doubleDecodeEntities": true
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T11:22:13.245Z",
+      "updated_at": "2026-08-24T11:22:13.245Z"
+    },
+    {
+      "id": 30,
+      "family_id": 3,
+      "name": "hecklerkoch-pilot",
+      "config": {
+        "trustedHost": "heckler-koch.com",
+        "defaultPath": "/de/Karriere/Stellenangebote",
+        "listPathMatch": "Stellenangebote",
+        "block": {
+          "mode": "matchAll",
+          "pattern": "<a\\b[^>]*href=\"(https://karriere\\.heckler-koch\\.com/jobposting/([a-z0-9]+))\"[\\s\\S]*?</a>"
+        },
+        "fields": {
+          "idUrlFromBlockMatch": true,
+          "urlIsRelative": false,
+          "title": "<h3\\b[^>]*>([\\s\\S]*?)</h3>"
+        },
+        "maxJobs": 500,
+        "errorPrefix": "hecklerkoch"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T11:43:02.498Z",
+      "updated_at": "2026-08-24T11:43:02.498Z"
+    },
+    {
+      "id": 31,
+      "family_id": 3,
+      "name": "rheinmetall-pilot",
+      "config": {
+        "trustedHost": "rheinmetall.com",
+        "defaultPath": "/en/career/vacancies",
+        "listPathMatch": "\\/career\\/vacancies\\/?$",
+        "block": {
+          "mode": "split",
+          "marker": "<div class=\"flex gap-0.5 group\">"
+        },
+        "fields": {
+          "idUrl": "href=\"(/[a-z]{2}/job/[^\"]+/(\\d+))\"",
+          "urlIsRelative": true,
+          "title": "md:text-xl[^\"]*\">([\\s\\S]*?)</div>",
+          "titleFallbackFromUrlSlug": true,
+          "location": "class=\"flex flex-wrap mr-6\">([\\s\\S]*?)</div>",
+          "locationSeparator": "|"
+        },
+        "pagination": {
+          "param": "page",
+          "start": 1,
+          "maxPages": 150,
+          "maxJobs": 1500,
+          "delayMs": 150
+        },
+        "errorPrefix": "rheinmetall"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T11:43:02.498Z",
+      "updated_at": "2026-08-24T11:43:02.498Z"
+    },
+    {
+      "id": 32,
+      "family_id": 1,
+      "name": "landingjobs-pilot",
+      "config": {
+        "fixedUrl": "https://landing.jobs/api/v1/jobs",
+        "allowedHosts": [
+          "landing.jobs"
+        ],
+        "urlAllowedHosts": [
+          "landing.jobs"
+        ],
+        "requireArrayShape": true,
+        "titleRequired": true,
+        "errorPrefix": "landingjobs",
+        "companyFromUrlPathSegment": {
+          "afterSegment": "at",
+          "humanize": true
+        },
+        "companyDefault": "Landing.jobs",
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "location": "location",
+          "postedAt": [
+            "published_at",
+            "created_at"
+          ]
+        },
+        "locationFallbackParts": [
+          {
+            "path": "locations.0.city"
+          },
+          {
+            "path": "locations.0.country_code"
+          }
+        ],
+        "remoteAppend": {
+          "flagPath": "remote",
+          "literal": "Remote"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T11:52:28.956Z",
+      "updated_at": "2026-08-24T11:52:28.956Z"
+    },
+    {
+      "id": 33,
+      "family_id": 1,
+      "name": "flowxtra-pilot",
+      "config": {
+        "fixedUrl": "https://app.flowxtra.com/api/central/jobs",
+        "allowedHosts": [
+          "app.flowxtra.com"
+        ],
+        "arrayPath": "data.data",
+        "requireArrayShape": true,
+        "errorPrefix": "flowxtra",
+        "titleRequired": true,
+        "urlAllowedHosts": [
+          "flowxtra.com"
+        ],
+        "fields": {
+          "title": "title",
+          "url": "urlJobApplay",
+          "company": "name_company",
+          "location": "location",
+          "postedAt": "date_share"
+        },
+        "companyDefault": "Flowxtra",
+        "locationFallbackParts": [
+          {
+            "path": "city_company"
+          },
+          {
+            "path": "state_company"
+          },
+          {
+            "path": "country_company"
+          }
+        ],
+        "locationValueMarker": {
+          "fieldPath": "workplace",
+          "cases": [
+            {
+              "equals": "remote",
+              "mode": "append",
+              "literal": "Remote",
+              "separator": ", "
+            }
+          ]
+        },
+        "pagination": {
+          "pageParam": "page",
+          "perPageParam": "per_page",
+          "perPage": 100,
+          "extraParams": {
+            "status": "Live"
+          },
+          "extraParamsPosition": "before",
+          "maxPagesDefault": 3,
+          "maxPagesCap": 50,
+          "maxPagesField": "max_pages",
+          "stopOnFalsyPath": "data.next_page_url"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T12:04:27.268Z",
+      "updated_at": "2026-08-24T12:04:27.268Z"
+    },
+    {
+      "id": 34,
+      "family_id": 1,
+      "name": "yourator-pilot",
+      "config": {
+        "fixedUrl": "https://www.yourator.co/api/v4/jobs",
+        "allowedHosts": [
+          "www.yourator.co"
+        ],
+        "arrayPath": "payload.jobs",
+        "requireArrayShape": true,
+        "errorPrefix": "yourator",
+        "titleRequired": true,
+        "fields": {
+          "title": "name",
+          "location": "location",
+          "company": "company.brand"
+        },
+        "companyDefault": "Yourator",
+        "urlFallbackChain": [
+          {
+            "path": "thirdPartyUrl",
+            "httpsOnly": true,
+            "stripQueryParamPrefix": "utm_"
+          },
+          {
+            "path": "path",
+            "rootRelativeOrigin": "https://www.yourator.co",
+            "hostPattern": "^www\\.yourator\\.co$"
+          }
+        ],
+        "pagination": {
+          "pageParam": "page",
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 120,
+          "maxPagesCap": 500,
+          "stopOnFalsyPath": "payload.hasMore",
+          "interPageDelayMs": 200
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-24T21:25:25.586Z",
+      "updated_at": "2026-08-24T21:25:25.586Z"
+    },
+    {
+      "id": 35,
+      "family_id": 1,
+      "name": "arbeitsagentur-pilot",
+      "config": {
+        "note": "thin binding, not a pure static recipe — see providers/arbeitsagentur.mjs pageRecipe(). was/wo/umkreis/page/size/homeoffice are per-entry/per-pass and built at call time; this row documents the static shape only (headers/timeoutMs/fields/host-guard).",
+        "errorPrefix": "arbeitsagentur",
+        "allowedHosts": [
+          "rest.arbeitsagentur.de"
+        ],
+        "apiUrlTemplate": "https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs?was={keyword}&size={size}&page={page}&angebotsart=1&veroeffentlichtseit={days}",
+        "headers": {
+          "X-API-Key": "jobboerse-jobsuche",
+          "accept": "application/json"
+        },
+        "timeoutMs": 12000,
+        "arrayPath": "ergebnisliste",
+        "requireArrayShape": true,
+        "titleRequired": true,
+        "fields": {
+          "title": "stellenangebotsTitel",
+          "company": "firma",
+          "location": "stellenlokationen.0.adresse.ort",
+          "url": "referenznummer",
+          "urlTemplate": "https://www.arbeitsagentur.de/jobsuche/jobdetail/{value}",
+          "urlTemplateEncodeValue": true
+        },
+        "passthroughFields": {
+          "land": "stellenlokationen.0.adresse.land"
+        },
+        "unsupportedInV1": [
+          "remoteNationwide dual-pass marker semantics executed in TS, not recipe-expressible",
+          "per-entry wo/umkreis/days/size are dynamic, not static recipe extraParams"
+        ]
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T02:48:03.343Z",
+      "updated_at": "2026-08-25T02:48:03.343Z"
+    },
+    {
+      "id": 36,
+      "family_id": 1,
+      "name": "tkms-pilot",
+      "config": {
+        "errorPrefix": "tkms",
+        "allowedHosts": [
+          "jobs.tkmsgroup.com"
+        ],
+        "urlPattern": {
+          "regex": "^(https://jobs\\.tkmsgroup\\.com)(?:[/?#]|$)",
+          "template": "{1}/api/filter/query"
+        },
+        "arrayPath": "jobs",
+        "requireArrayShape": true,
+        "decodeHtmlEntities": true,
+        "titleRequired": true,
+        "postedAtSecondsToMs": true,
+        "fields": {
+          "title": "data.title",
+          "url": "data.id",
+          "urlTemplate": "{root}/en/job/{slug}/{value}",
+          "urlTemplateSlugField": "data.title",
+          "urlTemplateEncodeValue": true,
+          "location": "data.locations",
+          "postedAt": "data.postingDate_timestamp"
+        },
+        "locationArrayNameField": "cityState",
+        "locationArraySeparator": " / ",
+        "locationFallbackParts": [
+          {
+            "path": "data.city"
+          },
+          {
+            "path": "data.country"
+          }
+        ],
+        "pagination": {
+          "strategy": "keywordPaged",
+          "defaultKeywords": [
+            ""
+          ],
+          "method": "POST",
+          "startPage": 0,
+          "perPage": 20,
+          "bodyTemplate": {
+            "searchQuery": "",
+            "filter": {},
+            "subclient": "tkms",
+            "locale": "en",
+            "page": "{page}"
+          },
+          "stopOnFalsyPath": "nextPage",
+          "interPageDelayMs": 150,
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 60,
+          "maxPagesCap": 60
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T03:58:30.861Z",
+      "updated_at": "2026-08-25T03:58:30.861Z"
+    },
+    {
+      "id": 37,
+      "family_id": 1,
+      "name": "nofluffjobs-pilot",
+      "config": {
+        "errorPrefix": "nofluffjobs",
+        "allowedHosts": [
+          "nofluffjobs.com"
+        ],
+        "urlPattern": {
+          "regex": "^https://nofluffjobs\\.com(?:[/?#]|$)",
+          "template": "https://nofluffjobs.com/api/search/posting"
+        },
+        "arrayPath": "postings",
+        "requireArrayShape": true,
+        "titleRequired": true,
+        "urlFallbackChain": [
+          {
+            "path": "url",
+            "template": "https://nofluffjobs.com/pl/job/{value}"
+          },
+          {
+            "path": "id",
+            "template": "https://nofluffjobs.com/pl/job/{value}"
+          }
+        ],
+        "fields": {
+          "title": "title",
+          "company": "name",
+          "postedAt": "posted",
+          "location": "location.places.0.city"
+        },
+        "locationFallbackParts": [
+          {
+            "path": "location.places.0.province"
+          },
+          {
+            "path": "location.places.0.country.name"
+          }
+        ],
+        "remoteAppend": {
+          "flagPaths": [
+            "fullyRemote",
+            "location.fullyRemote"
+          ],
+          "flagEquals": true,
+          "literal": "Remote"
+        },
+        "pagination": {
+          "strategy": "keywordPaged",
+          "defaultKeywords": [
+            ""
+          ],
+          "method": "POST",
+          "contentType": "application/infiniteSearch+json",
+          "pageQueryParam": "pageTo",
+          "totalPagesPath": "totalPages",
+          "extraParams": {
+            "sort": "newest",
+            "withSalaryMatch": "true",
+            "pageSize": "20",
+            "salaryCurrency": "PLN",
+            "salaryPeriod": "month",
+            "region": "pl",
+            "language": "pl-PL"
+          },
+          "perPage": 20,
+          "bodyTemplate": {
+            "criteriaSearch": {
+              "country": [],
+              "withSalaryMatch": [],
+              "city": [],
+              "more": [],
+              "employment": [],
+              "requirement": [],
+              "salary": [],
+              "jobPosition": [],
+              "applicationStatus": [],
+              "province": [],
+              "company": [],
+              "id": [],
+              "category": [],
+              "keyword": [],
+              "jobLanguage": [],
+              "seniority": []
+            },
+            "pageSize": "{perPage}",
+            "withSalaryMatch": true
+          },
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 5,
+          "maxPagesCap": 50
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T04:22:22.103Z",
+      "updated_at": "2026-08-25T04:22:22.103Z"
+    },
+    {
+      "id": 38,
+      "family_id": 1,
+      "name": "rippling-pilot",
+      "config": {
+        "errorPrefix": "rippling",
+        "urlPattern": {
+          "regex": "^https://ats\\.rippling\\.com/([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)(?:[/?#]|$)",
+          "template": "https://api.rippling.com/platform/api/ats/v1/board/{1}/jobs"
+        },
+        "allowedHosts": [
+          "api.rippling.com"
+        ],
+        "arrayPath": "",
+        "requireArrayShape": true,
+        "titleRequired": true,
+        "urlHttpsOnly": true,
+        "fields": {
+          "title": "name",
+          "url": "url",
+          "location": "workLocation"
+        },
+        "locationObjectFields": [
+          "label"
+        ],
+        "urlAllowedHosts": [
+          "ats.rippling.com"
+        ]
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T05:05:45.575Z",
+      "updated_at": "2026-08-25T05:05:45.575Z"
+    },
+    {
+      "id": 39,
+      "family_id": 1,
+      "name": "smartrecruiters-pilot",
+      "config": {
+        "errorPrefix": "smartrecruiters",
+        "urlPattern": {
+          "regex": "^https://(?:careers|jobs)\\.smartrecruiters\\.com/([^/?#]+)",
+          "template": "https://api.smartrecruiters.com/v1/companies/{1}/postings"
+        },
+        "allowedHosts": [
+          "api.smartrecruiters.com"
+        ],
+        "arrayPath": "content",
+        "requireUrl": false,
+        "fields": {
+          "title": "name",
+          "url": "id",
+          "urlTemplate": "https://jobs.smartrecruiters.com/{root}/{value}-{slug}",
+          "urlTemplateSlugField": "name",
+          "location": "location.fullLocation"
+        },
+        "locationFallbackParts": [
+          {
+            "path": "location.city"
+          },
+          {
+            "path": "location.region"
+          },
+          {
+            "path": "location.country"
+          }
+        ],
+        "remoteAppend": {
+          "flagPath": "location.remote",
+          "literal": "Remote"
+        },
+        "pagination": {
+          "strategy": "shortPage",
+          "offsetParam": "offset",
+          "perPageParam": "limit",
+          "perPage": 100,
+          "startPage": 1,
+          "extraParams": {
+            "status": "PUBLIC"
+          },
+          "maxPagesDefault": 50
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T05:05:45.575Z",
+      "updated_at": "2026-08-25T05:05:45.575Z"
+    },
+    {
+      "id": 40,
+      "family_id": 1,
+      "name": "phenom-pilot",
+      "config": {
+        "errorPrefix": "phenom",
+        "urlPattern": {
+          "regex": "^(https://[^/]+)(?:[/?#]|$)",
+          "template": "{1}/widgets"
+        },
+        "hostPattern": ".*",
+        "arrayPath": "refineSearch.data.jobs",
+        "decodeHtmlEntities": true,
+        "titleRequired": true,
+        "fields": {
+          "title": "title",
+          "url": "jobId",
+          "urlTemplate": "{root}/global/en/job/{value}/{slug}",
+          "urlTemplateEncodeValue": true,
+          "urlTemplateSlugField": "title",
+          "locationFallbackChain": [
+            "location",
+            "cityStateCountry",
+            "cityState"
+          ],
+          "postedAt": [
+            "postedDate",
+            "dateCreated"
+          ]
+        },
+        "locationFallbackParts": [
+          {
+            "path": "city"
+          },
+          {
+            "path": "state"
+          },
+          {
+            "path": "country"
+          }
+        ],
+        "pagination": {
+          "strategy": "keywordPaged",
+          "defaultKeywords": [
+            ""
+          ],
+          "method": "POST",
+          "startPage": 0,
+          "perPage": 100,
+          "totalPath": "refineSearch.totalHits",
+          "partialFailureTolerance": true,
+          "interPageDelayMs": 150,
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 20,
+          "maxPagesCap": 300,
+          "bodyTemplate": {
+            "lang": {
+              "entryPath": "phenom.lang",
+              "default": "en_global"
+            },
+            "deviceType": "desktop",
+            "country": {
+              "entryPath": "phenom.country",
+              "default": "global"
+            },
+            "pageName": "search-results",
+            "ddoKey": "refineSearch",
+            "sortBy": "",
+            "subsearch": "",
+            "from": "{offset}",
+            "jobs": true,
+            "counts": true,
+            "all_fields": [
+              "category",
+              "country",
+              "city"
+            ],
+            "size": "{perPage}",
+            "clearAll": false,
+            "jdsource": "facets",
+            "isSliderEnable": false,
+            "pageId": "page10",
+            "siteType": "external",
+            "keywords": "{keyword}",
+            "global": true,
+            "selected_fields": {
+              "entryPath": "phenom.selectedFields",
+              "default": {}
+            },
+            "locationData": {}
+          }
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T05:05:45.575Z",
+      "updated_at": "2026-08-25T05:05:45.575Z"
+    },
+    {
+      "id": 41,
+      "family_id": 1,
+      "name": "glints-pilot",
+      "config": {
+        "errorPrefix": "glints",
+        "allowedHosts": [
+          "glints.com",
+          "www.glints.com",
+          "glints.id"
+        ],
+        "urlPattern": {
+          "regex": ".*",
+          "template": "https://glints.com/api/v2-alc/graphql"
+        },
+        "headers": {
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+          "origin": "https://glints.com",
+          "referer": "https://glints.com/id/opportunities/jobs/explore"
+        },
+        "arrayPath": "data.searchJobsV3.jobsInPage",
+        "titleRequired": true,
+        "fields": {
+          "title": "title",
+          "url": "id",
+          "urlTemplate": "https://glints.com/id/opportunities/jobs/{value}",
+          "location": "city.name",
+          "postedAt": "createdAt"
+        },
+        "companyFallbackChain": [
+          "company.name",
+          "company.brandName"
+        ],
+        "pagination": {
+          "strategy": "keywordPaged",
+          "defaultKeywords": [
+            ""
+          ],
+          "method": "POST",
+          "perPage": 30,
+          "stopOnFalsyPath": "data.searchJobsV3.hasMore",
+          "interPageDelayMs": 300,
+          "maxPagesField": "maxPages",
+          "maxPagesDefault": 3,
+          "maxPagesCap": 100,
+          "bodyTemplate": {
+            "operationName": "searchJobsV3",
+            "query": {
+              "entryPath": "graphqlQuery",
+              "default": "\nquery searchJobsV3($data: JobSearchConditionInput!) {\n  searchJobsV3(data: $data) {\n    jobsInPage {\n      id\n      title\n      company {\n        name\n        brandName\n      }\n      city {\n        name\n      }\n      country {\n        code\n        name\n      }\n      salaries {\n        salaryType\n        salaryMode\n        maxAmount\n        minAmount\n        CurrencyCode\n      }\n      createdAt\n    }\n    expInfo\n    hasMore\n  }\n}"
+            },
+            "variables": {
+              "data": {
+                "SearchTerm": {
+                  "entryPath": "searchKeywords",
+                  "default": ""
+                },
+                "CountryCode": {
+                  "entryPath": "countryCode",
+                  "default": "ID"
+                },
+                "includeExternalJobs": true,
+                "pageSize": {
+                  "entryPath": "pageSize",
+                  "default": 30
+                },
+                "page": "{page}"
+              }
+            }
+          }
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T05:05:45.575Z",
+      "updated_at": "2026-08-25T05:05:45.575Z"
+    },
+    {
+      "id": 42,
+      "family_id": 1,
+      "name": "amazon-pilot",
+      "config": {
+        "errorPrefix": "amazon",
+        "fixedUrl": "https://www.amazon.jobs/en/search.json",
+        "allowedHosts": [
+          "www.amazon.jobs"
+        ],
+        "arrayPath": "jobs",
+        "fields": {
+          "title": "title",
+          "locationFallbackChain": [
+            "normalized_location",
+            "location"
+          ],
+          "company": "company_name",
+          "postedAt": "posted_date"
+        },
+        "urlFallbackChain": [
+          {
+            "path": "job_path",
+            "httpsOnly": true
+          },
+          {
+            "path": "job_path",
+            "rootRelativeOrigin": "https://www.amazon.jobs"
+          }
+        ],
+        "pagination": {
+          "strategy": "shortPage",
+          "offsetParam": "offset",
+          "perPageParam": "result_limit",
+          "perPage": 100,
+          "startPage": 0,
+          "extraParams": {
+            "base_query": "",
+            "loc_query": "",
+            "sort": "recent"
+          },
+          "entryParamsPath": "amazon",
+          "dedupStop": true,
+          "maxPagesDefault": 20
+        },
+        "passthroughFields": {
+          "description": "description"
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T05:40:40.173Z",
+      "updated_at": "2026-08-25T05:40:40.173Z"
+    },
+    {
+      "id": 43,
+      "family_id": 1,
+      "name": "beesite-pilot",
+      "config": {
+        "errorPrefix": "beesite",
+        "hostPattern": "^([a-z0-9-]+\\.)*beesite\\.de$",
+        "arrayPath": "SearchResult.SearchResultItems",
+        "fields": {
+          "title": "MatchedObjectDescriptor.PositionTitle",
+          "url": "MatchedObjectDescriptor.PositionURI",
+          "location": "MatchedObjectDescriptor.PositionLocation",
+          "postedAt": "MatchedObjectDescriptor.PublicationStartDate"
+        },
+        "decodeHtmlEntities": true,
+        "titleRequired": true,
+        "urlRequireAbsolute": true,
+        "locationArrayNameField": "CityName",
+        "locationArraySeparator": " / ",
+        "pagination": {
+          "strategy": "shortPage",
+          "jsonQueryParam": "data",
+          "perPage": 100,
+          "startPage": 0,
+          "offsetBase": 1,
+          "dedupStop": true,
+          "maxPagesDefault": 10,
+          "bodyTemplate": {
+            "LanguageCode": {
+              "entryPath": "beesite.languageCode",
+              "default": "EN"
+            },
+            "SearchParameters": {
+              "FirstItem": "{offset}",
+              "CountItem": "{perPage}",
+              "Sort": [
+                {
+                  "Criterion": "PublicationStartDate",
+                  "Direction": "DESC"
+                }
+              ],
+              "MatchedObjectDescriptor": [
+                "PositionID",
+                "PositionTitle",
+                "PositionURI",
+                "PositionLocation.CityName",
+                "PublicationStartDate"
+              ]
+            },
+            "SearchCriteria": {
+              "entryPath": "beesite.searchCriteria",
+              "default": []
+            }
+          }
+        }
+      },
+      "recipe_schema_version": 1,
+      "provenance": "migrated-legacy",
+      "enabled": true,
+      "created_at": "2026-08-25T05:40:40.173Z",
+      "updated_at": "2026-08-25T05:40:40.173Z"
+    },
+    {
+      "id": 44,
+      "family_id": 1,
+      "name": "hirehive-pilot",
+      "config": {
+        "hostPattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.hirehive\\.com$",
+        "urlPattern": {
+          "regex": "^https://([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.hirehive\\.com)(?:[/?#]|$)",
+          "template": "https://{1}/api/v2/jobs"
+        },
+        "applyUrlPatternToApi": true,
+        "arrayPath": "items",
+        "requireArrayShape": true,
+        "titleRequired": true,
+        "requireUrl": true,
+        "urlHttpsOnly": true,
+        "urlHostPattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.hirehive\\.com$",
+        "fields": {
+          "title": "title",
+          "url": "hosted_url",
+          "location": "location",
+          "postedAt": "published_date"
+        },
+        "passthroughFields": {
+          "description": "description.text"
+        },
+        "pagination": {
+          "strategy": "shortPage",
+          "pageParam": "page",
+          "perPageParam": "page_size",
+          "perPage": 100,
+          "startPage": 1,
+          "stopOnFalsyPath": "meta.has_next_page",
+          "interPageDelayMs": 200,
+          "maxPagesField": "max_pages",
+          "maxPagesDefault": 20,
+          "maxPagesCap": 100
+        },
+        "errorPrefix": "hirehive"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "manual",
+      "enabled": true,
+      "created_at": "2026-12-01T23:45:00.000Z",
+      "updated_at": "2026-12-01T23:45:00.000Z"
+    },
+    {
+      "id": 45,
+      "family_id": 1,
+      "name": "taleez-pilot",
+      "config": {
+        "hostPattern": "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.taleez\\.com$",
+        "urlPattern": {
+          "regex": "^https://([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.taleez\\.com)(?:[/?#]|$)",
+          "template": "https://{1}/api/careez"
+        },
+        "applyUrlPatternToApi": true,
+        "arrayPath": "jobs",
+        "requireArrayShape": true,
+        "titleRequired": true,
+        "requireUrl": true,
+        "fields": {
+          "title": "label",
+          "url": "slug",
+          "urlTemplate": "https://taleez.com/apply/{value}",
+          "urlTemplateEncodeValue": true,
+          "location": "location.city",
+          "postedAt": [
+            "creationDate",
+            "publishDate"
+          ]
+        },
+        "postedAtAutoScale": true,
+        "locationFallbackParts": [
+          {
+            "path": "location.region"
+          },
+          {
+            "path": "location.country"
+          }
+        ],
+        "remoteAppend": {
+          "flagPath": "remote",
+          "literal": "Remote",
+          "skipIfRegex": "\\bremote\\b"
+        },
+        "errorPrefix": "taleez"
+      },
+      "recipe_schema_version": 1,
+      "provenance": "manual",
+      "enabled": true,
+      "created_at": "2026-12-01T23:45:00.000Z",
+      "updated_at": "2026-12-01T23:45:00.000Z"
+    }
+  ]
+}
